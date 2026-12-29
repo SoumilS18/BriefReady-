@@ -29,7 +29,7 @@ export default function HomePage({ onGetStarted }) {
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-8">
       {/* Hero */}
       <section className="grid items-center gap-8 pb-16 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-6 lg:col-span-6">
           <span className="inline-flex items-center gap-2 rounded-full bg-olive-panel px-3.5 py-1.5 text-xs font-medium text-olive-muted">
             <span className="h-2 w-2 rounded-full bg-leaf" />
             No login required · Instant structured briefs
@@ -62,15 +62,16 @@ export default function HomePage({ onGetStarted }) {
         </div>
 
         {/* Right Hero Video */}
-        <div className="lg:col-span-5">
-          <div className="olive-surface overflow-hidden p-2 shadow-xl shadow-black/25">
+        <div className="lg:col-span-6">
+          <div className="olive-surface overflow-hidden p-2.5 shadow-xl shadow-black/25">
             <video
               src="/hero-demo.mp4"
               autoPlay
               loop
               muted
               playsInline
-              className="aspect-[16/10] w-full rounded-2xl bg-olive-deep object-cover"
+              controls
+              className="aspect-video w-full rounded-2xl bg-olive-deep object-cover"
               aria-label="BriefReady demo video"
             />
           </div>
