@@ -88,6 +88,8 @@ export default function BriefOutput({
   onRegenerate,
   hasEdits,
   isRegenerating,
+  canReprocessOriginalFile,
+  regenerateNotice,
   error,
   onClearError,
 }) {
@@ -196,7 +198,14 @@ export default function BriefOutput({
               disabled={isRegenerating}
               onClick={onRegenerate}
               className="btn-secondary text-xs sm:text-sm"
-              title="Re-run AI analysis on the original request"
+              title={
+                canReprocessOriginalFile
+                  ? 'Re-process the original uploaded file'
+                  : brief.source_metadata?.source_type === 'image' ||
+                      brief.source_metadata?.source_type === 'document'
+                    ? 'Re-analyze previously extracted text (original file is not stored across refreshes)'
+                    : 'Re-run AI analysis on the original request'
+              }
             >
               {isRegenerating ? (
                 <>
@@ -269,6 +278,14 @@ export default function BriefOutput({
                 Cancel
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Regenerate Notice */}
+        {regenerateNotice && (
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-3.5 py-2 text-xs text-cyan-200">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
+            <span>{regenerateNotice}</span>
           </div>
         )}
 

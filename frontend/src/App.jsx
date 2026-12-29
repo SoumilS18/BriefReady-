@@ -32,9 +32,13 @@ export default function App() {
   const [originalBrief, setOriginalBrief] = useState(
     () => readStoredJson(ORIGINAL_STORAGE_KEY) || readStoredJson(STORAGE_KEY)
   );
+  // Kept strictly in memory (never written to disk or localStorage) so Regenerate
+  // can reprocess the original image/document during the current session only.
+  const [lastInput, setLastInput] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [error, setError] = useState('');
+  const [regenerateNotice, setRegenerateNotice] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -67,13 +71,15 @@ export default function App() {
     }
   }, [brief, originalBrief]);
 
-  const runAnalysis = async (fn) => {
+  const runAnalysis = async (fn, inputRef) => {
     setIsLoading(true);
     setError('');
+    setRegenerateNotice('');
     try {
       const result = await fn();
       setBrief(result);
       setOriginalBrief(result);
+      setLastInput(inputRef);
     } catch (err) {
       setError(err?.message || 'Something went wrong while generating the brief.');
     } finally {
@@ -81,19 +87,40 @@ export default function App() {
     }
   };
 
+  const canReprocessOriginalFile =
+    lastInput?.type === 'image' || lastInput?.type === 'document';
+
   const handleRegenerate = async () => {
     if (!brief?.original_request) return;
     setIsRegenerating(true);
     setError('');
+    setRegenerateNotice('');
     try {
-      const previousMeta = brief.source_metadata;
-      const result = await analyzeText(brief.original_request);
-      const merged = {
-        ...result,
-        source_metadata: previousMeta || result.source_metadata,
-      };
-      setBrief(merged);
-      setOriginalBrief(merged);
+      if (lastInput?.type === 'image' && lastInput.file) {
+        const result = await analyzeImage(lastInput.file);
+        setBrief(result);
+        setOriginalBrief(result);
+        setRegenerateNotice('Regenerated from the original uploaded image.');
+      } else if (lastInput?.type === 'document' && lastInput.file) {
+        const result = await analyzeDocument(lastInput.file);
+        setBrief(result);
+        setOriginalBrief(result);
+        setRegenerateNotice('Regenerated from the original uploaded document.');
+      } else {
+        const previousMeta = brief.source_metadata;
+        const result = await analyzeText(brief.original_request);
+        const merged = {
+          ...result,
+          source_metadata: previousMeta || result.source_metadata,
+        };
+        setBrief(merged);
+        setOriginalBrief(merged);
+        if (previousMeta?.source_type === 'image' || previousMeta?.source_type === 'document') {
+          setRegenerateNotice(
+            'Regenerated using previously extracted text (original file is not stored across page refreshes).'
+          );
+        }
+      }
     } catch (err) {
       setError(err?.message || 'Could not regenerate the brief. Please try again.');
     } finally {
@@ -111,7 +138,9 @@ export default function App() {
   const handleClearBrief = () => {
     setBrief(null);
     setOriginalBrief(null);
+    setLastInput(null);
     setError('');
+    setRegenerateNotice('');
   };
 
   const hasEdits =
@@ -143,9 +172,15 @@ export default function App() {
 
             {!brief ? (
               <InputPanel
-                onAnalyzeText={(text) => runAnalysis(() => analyzeText(text))}
-                onAnalyzeImage={(file) => runAnalysis(() => analyzeImage(file))}
-                onAnalyzeDocument={(file) => runAnalysis(() => analyzeDocument(file))}
+                onAnalyzeText={(text) =>
+                  runAnalysis(() => analyzeText(text), { type: 'text' })
+                }
+                onAnalyzeImage={(file) =>
+                  runAnalysis(() => analyzeImage(file), { type: 'image', file })
+                }
+                onAnalyzeDocument={(file) =>
+                  runAnalysis(() => analyzeDocument(file), { type: 'document', file })
+                }
                 isLoading={isLoading}
                 maxUploadSizeMb={health.max_upload_size_mb || 10}
                 error={error}
@@ -160,6 +195,8 @@ export default function App() {
                 onRegenerate={handleRegenerate}
                 hasEdits={hasEdits}
                 isRegenerating={isRegenerating}
+                canReprocessOriginalFile={canReprocessOriginalFile}
+                regenerateNotice={regenerateNotice}
                 error={error}
                 onClearError={() => setError('')}
               />

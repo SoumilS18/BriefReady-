@@ -10,7 +10,7 @@ class Settings:
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
     allowed_origins: tuple[str, ...] = tuple(
-        origin.strip()
+        origin.strip().rstrip("/")
         for origin in os.getenv(
             "ALLOWED_ORIGINS",
             "http://localhost:5173,http://127.0.0.1:5173",
