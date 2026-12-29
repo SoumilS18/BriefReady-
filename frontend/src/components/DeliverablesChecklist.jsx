@@ -1,4 +1,4 @@
-import { Plus, Trash2, CheckSquare, AlertTriangle, Copy, Check } from 'lucide-react';
+import { Plus, Trash2, Check, Copy } from 'lucide-react';
 
 export default function DeliverablesChecklist({
   deliverables,
@@ -30,26 +30,25 @@ export default function DeliverablesChecklist({
   };
 
   return (
-    <section className="card p-5 sm:p-6">
+    <section>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <CheckSquare className="h-4.5 w-4.5 text-cyan-400" />
-          <h3 className="text-base font-semibold text-white">Deliverables Checklist</h3>
-          <span className="rounded-full border border-surface-border bg-surface-elevated px-2.5 py-0.5 text-xs font-medium text-slate-300">
+          <h3 className="editorial-label text-ink">Deliverables Checklist</h3>
+          <span className="border border-stone-rule bg-stone-paper px-2 py-0.5 text-[11px] font-medium text-ink-muted">
             {completedCount}/{deliverables.length} done
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           {onCopy && (
             <button
               type="button"
               onClick={onCopy}
-              className="btn-secondary py-1.5 text-xs"
+              className="btn-ghost"
               aria-label="Copy Deliverables Checklist"
             >
               {isCopied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-forest" />
                   Copied
                 </>
               ) : (
@@ -60,45 +59,51 @@ export default function DeliverablesChecklist({
               )}
             </button>
           )}
-          <button type="button" onClick={addItem} className="btn-secondary py-1.5 text-xs">
+          <button type="button" onClick={addItem} className="btn-ghost">
             <Plus className="h-3.5 w-3.5" />
-            Add Deliverable
+            Add
           </button>
         </div>
       </div>
 
       {deliverables.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-surface-border py-6 text-center text-sm text-slate-500">
-          No deliverables yet. Click &ldquo;Add Deliverable&rdquo; to add one.
+        <p className="border border-dashed border-stone-rule py-6 text-center text-sm text-ink-subtle">
+          No deliverables yet. Click &ldquo;Add&rdquo; to add one.
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-stone-rule/80 border-y border-stone-rule">
           {deliverables.map((item) => (
             <li
               key={item.id}
-              className={`rounded-lg border p-3.5 transition ${
-                item.completed
-                  ? 'border-emerald-500/20 bg-emerald-500/5'
-                  : 'border-surface-border bg-surface-base'
+              className={`py-3.5 transition-colors ${
+                item.completed ? 'bg-lime-muted/35 px-2.5 -mx-2.5' : ''
               }`}
             >
               <div className="flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  checked={Boolean(item.completed)}
-                  onChange={(e) => updateItem(item.id, { completed: e.target.checked })}
-                  className="mt-1 h-4 w-4 cursor-pointer rounded border-slate-600 bg-surface-elevated text-cyan-500 focus:ring-cyan-500/30"
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={Boolean(item.completed)}
+                  onClick={() => updateItem(item.id, { completed: !item.completed })}
                   aria-label={`Mark ${item.title || 'deliverable'} as complete`}
-                />
-                <div className="min-w-0 flex-1 space-y-2">
+                  className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center border transition-colors focus:outline-none focus:ring-2 focus:ring-forest/30 ${
+                    item.completed
+                      ? 'border-ink/40 bg-lime-soft text-ink'
+                      : 'border-stone-rule bg-[#FBF9F4] hover:border-forest'
+                  }`}
+                >
+                  {item.completed && <Check className="h-3 w-3" strokeWidth={2.5} />}
+                </button>
+
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="text"
                       value={item.title}
                       onChange={(e) => updateItem(item.id, { title: e.target.value })}
                       placeholder="Deliverable title"
-                      className={`w-full flex-1 bg-transparent text-sm font-medium focus:outline-none ${
-                        item.completed ? 'text-slate-400 line-through' : 'text-slate-100'
+                      className={`min-w-0 flex-1 bg-transparent text-sm font-medium focus:outline-none ${
+                        item.completed ? 'text-ink-subtle line-through' : 'text-ink'
                       }`}
                     />
                     {item.needs_review && (
@@ -107,11 +112,10 @@ export default function DeliverablesChecklist({
                         onClick={() =>
                           updateItem(item.id, { needs_review: !item.needs_review })
                         }
-                        title="Click to dismiss review flag"
-                        className="inline-flex shrink-0 items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300"
+                        title="Click to mark as confirmed"
+                        className="shrink-0 border border-stone-rule bg-stone-deep/60 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-muted hover:border-ink/40"
                       >
-                        <AlertTriangle className="h-3 w-3" />
-                        Needs review
+                        Pending review
                       </button>
                     )}
                   </div>
@@ -119,17 +123,18 @@ export default function DeliverablesChecklist({
                     type="text"
                     value={item.description}
                     onChange={(e) => updateItem(item.id, { description: e.target.value })}
-                    placeholder="Optional details or acceptance notes..."
-                    className="w-full bg-transparent text-xs text-slate-400 placeholder-slate-600 focus:text-slate-200 focus:outline-none"
+                    placeholder="Optional details or scope notes..."
+                    className="w-full bg-transparent text-xs text-ink-muted placeholder-ink-subtle/60 focus:text-ink focus:outline-none"
                   />
                 </div>
+
                 <button
                   type="button"
                   onClick={() => removeItem(item.id)}
-                  className="rounded p-1 text-slate-500 transition hover:bg-surface-elevated hover:text-rose-400"
+                  className="btn-ghost p-1 text-ink-subtle hover:text-terracotta"
                   aria-label="Remove deliverable"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             </li>

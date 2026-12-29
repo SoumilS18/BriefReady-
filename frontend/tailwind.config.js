@@ -4,14 +4,34 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        serif: ['"DM Serif Display"', 'Georgia', 'Cambria', 'serif'],
       },
       colors: {
-        surface: {
-          base: '#0a0c10',
-          panel: '#10131a',
-          elevated: '#161b24',
-          border: '#222938',
+        ink: {
+          DEFAULT: '#202820',
+          muted: '#525B52',
+          subtle: '#687167',
+        },
+        forest: {
+          DEFAULT: '#385B45',
+          hover: '#2D4B38',
+          soft: '#E3EAE2',
+        },
+        lime: {
+          soft: '#D9E5A0',
+          muted: '#E8EFC4',
+        },
+        terracotta: {
+          DEFAULT: '#C66B49',
+          hover: '#B05B3C',
+          soft: '#F3DFD7',
+        },
+        stone: {
+          warm: '#EAE5D9',
+          paper: '#F4F0E8',
+          rule: '#CFC8B8',
+          deep: '#DFD8C8',
         },
       },
     },

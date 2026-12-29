@@ -7,10 +7,10 @@ import {
   X,
   Loader2,
   AlertCircle,
-  Sparkles,
   FileCheck,
   RefreshCw,
   RotateCcw,
+  ArrowRight,
 } from 'lucide-react';
 import SamplePrompts from './SamplePrompts';
 
@@ -148,10 +148,14 @@ export default function InputPanel({
   const canSubmit = !isLoading;
 
   return (
-    <section className="card overflow-hidden">
-      {/* Tab Switcher */}
-      <div className="border-b border-surface-border bg-[#0d1016] px-4 pt-3 sm:px-6">
-        <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Input methods">
+    <section className="editorial-panel">
+      {/* Method Tabs */}
+      <div className="border-b border-stone-rule bg-[#FBF9F4] px-4 sm:px-6">
+        <div
+          className="flex gap-1 overflow-x-auto"
+          role="tablist"
+          aria-label="Input methods"
+        >
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = activeTab === id;
             return (
@@ -162,13 +166,13 @@ export default function InputPanel({
                 aria-selected={active}
                 disabled={isLoading}
                 onClick={() => switchTab(id)}
-                className={`relative flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition focus:outline-none ${
+                className={`relative flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-3.5 text-sm font-medium transition-colors focus:outline-none ${
                   active
-                    ? 'border-cyan-400 text-white'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                    ? 'border-forest text-forest'
+                    : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
-                <Icon className={`h-4 w-4 ${active ? 'text-cyan-400' : 'text-slate-500'}`} />
+                <Icon className="h-4 w-4" strokeWidth={1.75} />
                 {label}
               </button>
             );
@@ -176,26 +180,31 @@ export default function InputPanel({
         </div>
       </div>
 
-      {/* Form Body */}
-      <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
         {activeTab === 'text' && (
           <div className="space-y-3">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-              <label htmlFor="client-request-text" className="text-sm font-medium text-slate-200">
-                Client request, email, or chat messages
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <label
+                htmlFor="client-request-text"
+                className="text-sm font-medium text-ink"
+              >
+                Client message, email, or rough notes
               </label>
-              <span className="text-xs text-slate-500">{text.length.toLocaleString()} chars</span>
+              <span className="text-xs text-ink-subtle">
+                {text.length.toLocaleString()} chars
+              </span>
             </div>
             <textarea
               id="client-request-text"
-              rows={8}
+              rows={9}
               value={text}
               disabled={isLoading}
               onChange={(e) => {
                 setText(e.target.value);
                 if (localError) setLocalError('');
               }}
-              placeholder="Paste an unstructured email, WhatsApp thread, meeting notes, or rough project description..."
+              placeholder="Paste an unstructured email, WhatsApp thread, meeting notes, or project description..."
               className="input-field resize-y leading-relaxed"
             />
             <SamplePrompts
@@ -210,15 +219,16 @@ export default function InputPanel({
         )}
 
         {(activeTab === 'image' || activeTab === 'document') && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-200">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-sm font-medium text-ink">
                 {activeTab === 'image'
                   ? 'Upload screenshot, email capture, or handwritten note'
                   : 'Upload client requirements document'}
               </span>
-              <span className="text-xs text-slate-500">
-                {activeTab === 'image' ? 'PNG, JPG, WEBP' : 'PDF, DOCX'} · Max {maxUploadSizeMb} MB
+              <span className="editorial-label text-[10px]">
+                {activeTab === 'image' ? 'PNG · JPG · WEBP' : 'PDF · DOCX'} · Max{' '}
+                {maxUploadSizeMb} MB
               </span>
             </div>
 
@@ -230,10 +240,10 @@ export default function InputPanel({
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               onClick={() => !isLoading && fileInputRef.current?.click()}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition ${
+              className={`flex cursor-pointer flex-col items-center justify-center border border-dashed px-6 py-12 text-center transition-colors ${
                 isDragging
-                  ? 'border-cyan-400 bg-cyan-500/10'
-                  : 'border-surface-border bg-surface-base hover:border-slate-600 hover:bg-[#0e1219]'
+                  ? 'border-forest bg-forest-soft'
+                  : 'border-stone-rule bg-[#FBF9F4] hover:border-forest/60'
               } ${isLoading ? 'pointer-events-none opacity-60' : ''}`}
             >
               <input
@@ -243,24 +253,23 @@ export default function InputPanel({
                 accept={activeTab === 'image' ? IMAGE_ACCEPT : DOC_ACCEPT}
                 onChange={(e) => validateAndSelectFile(e.target.files?.[0], activeTab)}
               />
-
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-surface-border bg-surface-elevated text-cyan-400">
-                <Upload className="h-5 w-5" />
+              <div className="mb-3 flex h-10 w-10 items-center justify-center border border-stone-rule bg-stone-paper text-forest">
+                <Upload className="h-4.5 w-4.5" strokeWidth={1.75} />
               </div>
-              <p className="text-sm font-medium text-slate-200">
-                Click to choose a file or drag and drop
+              <p className="text-sm font-medium text-ink">
+                Click to select a file or drag and drop here
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-ink-subtle">
                 {activeTab === 'image'
-                  ? 'Readable text will be extracted using vision AI before analysis.'
-                  : 'Text and tables will be extracted locally before AI analysis.'}
+                  ? 'Readable text is extracted via vision AI before analysis.'
+                  : 'Paragraphs, tables, and page order are extracted before analysis.'}
               </p>
             </div>
 
             {selectedFile && (
-              <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-3.5">
+              <div className="border border-stone-rule bg-[#FBF9F4] p-4">
                 {activeTab === 'image' && imagePreviewUrl && (
-                  <div className="mb-3 overflow-hidden rounded-lg border border-surface-border bg-surface-base">
+                  <div className="mb-3 overflow-hidden border border-stone-rule bg-stone-warm/60">
                     <img
                       src={imagePreviewUrl}
                       alt={`Preview of ${selectedFile.name}`}
@@ -270,15 +279,17 @@ export default function InputPanel({
                 )}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <FileCheck className="h-4 w-4 shrink-0 text-cyan-400" />
+                    <FileCheck className="h-4 w-4 shrink-0 text-forest" />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-100">
+                      <p className="truncate text-sm font-medium text-ink">
                         {selectedFile.name}
                       </p>
-                      <p className="text-xs text-slate-400">{formatBytes(selectedFile.size)}</p>
+                      <p className="text-xs text-ink-subtle">
+                        {formatBytes(selectedFile.size)}
+                      </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       disabled={isLoading}
@@ -286,7 +297,7 @@ export default function InputPanel({
                         e.stopPropagation();
                         fileInputRef.current?.click();
                       }}
-                      className="inline-flex items-center gap-1 rounded-md border border-surface-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:text-white disabled:opacity-50"
+                      className="btn-secondary py-1 text-xs"
                     >
                       <RefreshCw className="h-3 w-3" />
                       Replace
@@ -300,7 +311,7 @@ export default function InputPanel({
                         setLocalError('');
                         if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
-                      className="rounded-md p-1 text-slate-400 transition hover:bg-surface-elevated hover:text-white disabled:opacity-50"
+                      className="btn-ghost p-1.5"
                       aria-label="Remove selected file"
                     >
                       <X className="h-4 w-4" />
@@ -313,19 +324,19 @@ export default function InputPanel({
         )}
 
         {isLoading && (
-          <div className="space-y-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 px-3.5 py-3">
-            <div className="flex items-center justify-between text-xs text-cyan-200">
-              <span className="font-medium">
+          <div className="space-y-2 border-l-2 border-forest bg-forest-soft px-4 py-3">
+            <div className="flex items-center justify-between text-xs font-medium text-forest">
+              <span>
                 {activeTab === 'image'
-                  ? 'Reading image text with vision AI, then structuring brief...'
+                  ? 'Reading image text and structuring brief...'
                   : activeTab === 'document'
-                    ? 'Extracting document text, then structuring brief...'
-                    : 'Analyzing requirements and flagging ambiguities...'}
+                    ? 'Extracting document text and structuring brief...'
+                    : 'Analysing requirements and flagging gaps...'}
               </span>
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-400" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             </div>
-            <div className="h-1 w-full overflow-hidden rounded-full bg-surface-elevated">
-              <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" />
+            <div className="h-1 w-full bg-stone-rule/60">
+              <div className="h-full w-2/3 animate-pulse bg-forest" />
             </div>
           </div>
         )}
@@ -333,16 +344,16 @@ export default function InputPanel({
         {displayError && (
           <div
             role="alert"
-            className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-200"
+            className="flex flex-wrap items-start justify-between gap-3 border-l-2 border-terracotta bg-terracotta-soft px-4 py-3 text-sm text-[#6E2D16]"
           >
             <div className="flex min-w-0 flex-1 items-start gap-2.5">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" />
               <p className="leading-relaxed">{displayError}</p>
             </div>
             {!localError && error && !isLoading && (
               <button
                 type="submit"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-rose-400/30 bg-rose-500/20 px-2.5 py-1 text-xs font-medium text-rose-100 transition hover:bg-rose-500/30"
+                className="inline-flex shrink-0 items-center gap-1.5 border border-terracotta/50 bg-[#FBF9F4] px-2.5 py-1 text-xs font-medium text-[#6E2D16] transition-colors hover:bg-white"
               >
                 <RotateCcw className="h-3 w-3" />
                 Retry
@@ -351,24 +362,20 @@ export default function InputPanel({
           </div>
         )}
 
-        <div className="flex flex-col-reverse items-stretch justify-between gap-3 pt-1 sm:flex-row sm:items-center">
-          <p className="text-xs text-slate-500">
-            Uncertain or missing details will be flagged explicitly for human review.
+        <div className="flex flex-col-reverse items-stretch justify-between gap-3 border-t border-stone-rule pt-4 sm:flex-row sm:items-center">
+          <p className="text-xs text-ink-subtle">
+            Uncertain or missing details are explicitly flagged for review.
           </p>
-          <button type="submit" disabled={!canSubmit} className="btn-primary px-5 py-2.5">
+          <button type="submit" disabled={!canSubmit} className="btn-primary px-6 py-2.5">
             {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {activeTab === 'text'
-                  ? 'Analyzing request...'
-                  : activeTab === 'image'
-                    ? 'Reading image & analyzing...'
-                    : 'Extracting document & analyzing...'}
+                Analysing...
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4" />
                 Generate Brief
+                <ArrowRight className="h-4 w-4" />
               </>
             )}
           </button>

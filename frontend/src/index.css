@@ -2,53 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-ink: #202820;
+  --color-ink-muted: #525b52;
+  --color-forest: #385b45;
+  --color-forest-hover: #2d4b38;
+  --color-lime: #d9e5a0;
+  --color-terracotta: #c66b49;
+  --color-stone: #eae5d9;
+  --color-paper: #f4f0e8;
+  --color-rule: #cfc8b8;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+}
+
 @layer base {
   html {
-    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    color-scheme: dark;
+    font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--color-ink);
+    background-color: var(--color-stone);
+    color-scheme: light;
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: #0a0c10;
-    background-image: radial-gradient(
-      ellipse 80% 50% at 50% -20%,
-      rgba(14, 165, 233, 0.08),
-      transparent
-    );
+    background-color: var(--color-stone);
+    color: var(--color-ink);
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
-  /* Subtle dark scrollbars */
+  /* Subtle editorial scrollbars */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #0a0c10;
+    background: var(--color-stone);
   }
   ::-webkit-scrollbar-thumb {
-    background: #242b3a;
-    border-radius: 9999px;
+    background: #c1b9a6;
+    border-radius: 2px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #334057;
+    background: #9f9783;
   }
 }
 
 @layer components {
-  .card {
-    @apply rounded-xl border border-surface-border bg-surface-panel;
+  .editorial-panel {
+    @apply border border-stone-rule bg-stone-paper;
+    border-radius: var(--radius-md);
+  }
+
+  .editorial-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle;
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-surface-border bg-surface-base px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition focus:border-cyan-500/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/20;
+    @apply w-full border border-stone-rule bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-ink placeholder-ink-subtle/70 transition-colors focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest/30;
+    border-radius: var(--radius-sm);
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-cyan-500/10 transition hover:from-blue-500 hover:to-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 border border-forest bg-forest px-5 py-2.5 text-sm font-medium text-[#F6F3EC] transition-colors hover:border-forest-hover hover:bg-forest-hover focus:outline-none focus:ring-2 focus:ring-forest/40 focus:ring-offset-2 focus:ring-offset-stone-warm disabled:cursor-not-allowed disabled:opacity-50;
+    border-radius: var(--radius-sm);
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-surface-border bg-surface-elevated px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-[#1c222e] hover:text-white focus:outline-none focus:ring-2 focus:ring-slate-500/30 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-1.5 border border-stone-rule bg-stone-paper px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 hover:bg-[#FBF9F4] focus:outline-none focus:ring-2 focus:ring-forest/25 disabled:cursor-not-allowed disabled:opacity-50;
+    border-radius: var(--radius-sm);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-stone-deep/60 hover:text-ink focus:outline-none focus:ring-1 focus:ring-forest/30 disabled:cursor-not-allowed disabled:opacity-45;
+    border-radius: var(--radius-sm);
   }
 }
