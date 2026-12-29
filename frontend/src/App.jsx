@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import HomePage from './components/HomePage';
 import InputPanel from './components/InputPanel';
 import BriefOutput from './components/BriefOutput';
+import LegalPage from './components/LegalPage';
 import {
   analyzeDocument,
   analyzeImage,
@@ -148,17 +149,29 @@ export default function App() {
     Boolean(brief && originalBrief) &&
     JSON.stringify(brief) !== JSON.stringify(originalBrief);
 
+  const navigateTo = (nextView) => {
+    setView(nextView);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-olive-canvas text-cream">
       <Navbar
         view={view}
-        onNavigate={(nextView) => setView(nextView)}
+        onNavigate={navigateTo}
         aiConfigured={health.ai_configured}
       />
 
       <div className="flex-1">
         {view === 'home' ? (
-          <HomePage onGetStarted={() => setView('workspace')} />
+          <HomePage onGetStarted={() => navigateTo('workspace')} />
+        ) : view === 'privacy' || view === 'terms' ? (
+          <LegalPage
+            type={view}
+            onBack={() => navigateTo('home')}
+            onSwitch={(nextType) => navigateTo(nextType)}
+            onOpenWorkspace={() => navigateTo('workspace')}
+          />
         ) : (
           <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -259,10 +272,35 @@ export default function App() {
         )}
       </div>
 
-      <footer className="border-t border-olive-line/30 py-5">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-olive-muted sm:flex-row sm:px-6 lg:px-8">
-          <span className="font-semibold text-cream">briefready.</span>
-          <span>Always review AI-generated briefs before quoting or committing scope.</span>
+      <footer className="border-t border-olive-line/30 py-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-olive-muted sm:flex-row sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <span className="font-semibold text-cream">briefready.</span>
+            <span className="hidden text-olive-line sm:inline">·</span>
+            <span className="hidden sm:inline">
+              Always review AI-generated briefs before quoting.
+            </span>
+          </div>
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={() => navigateTo('privacy')}
+              className={`transition-colors hover:text-cream ${
+                view === 'privacy' ? 'font-medium text-leaf' : ''
+              }`}
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('terms')}
+              className={`transition-colors hover:text-cream ${
+                view === 'terms' ? 'font-medium text-leaf' : ''
+              }`}
+            >
+              Terms of Service
+            </button>
+          </div>
         </div>
       </footer>
     </div>
