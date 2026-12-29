@@ -58,5 +58,6 @@ async def analyze_document(file: UploadFile = File(...)) -> ProjectBrief:
             filename=file.filename,
             data=data,
             settings=settings,
+            content_type=file.content_type,
         )
     )
