@@ -31,15 +31,15 @@ class AIProcessingError(Exception):
 
 class _ImageOCRPayload(BaseModel):
     extracted_text: str = Field(
-        default="",
+        ...,
         description="Verbatim readable text extracted from the image in reading order.",
     )
     contains_project_request: bool = Field(
-        default=True,
+        ...,
         description="False if the image has no meaningful client request, project instructions, or work requirements (e.g., unrelated photo, meme, blank image).",
     )
     warnings: list[str] = Field(
-        default_factory=list,
+        ...,
         description="Notes about blurry, cropped, handwritten, or illegible parts, if any.",
     )
 
