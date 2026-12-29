@@ -96,6 +96,35 @@ Transcribe ALL readable text from the uploaded image (screenshots of WhatsApp/Sl
 - If there is no readable text in the image, return an empty string for `extracted_text` and set `contains_project_request` to `false`."""
 
 
+def _format_upstream_error(context: str, exc: Exception) -> AIProcessingError:
+    """Convert raw SDK/network errors into safe, user-friendly messages without leaking secrets."""
+    raw = str(exc).lower()
+    if "unavailable" in raw or "503" in raw or "overloaded" in raw:
+        return AIProcessingError(
+            f"The AI service is temporarily experiencing high demand during {context}. Please click Retry in a few seconds.",
+            status_code=503,
+        )
+    if "resource_exhausted" in raw or "429" in raw or "quota" in raw or "rate" in raw:
+        return AIProcessingError(
+            "AI request rate limit reached. Please wait a moment and try again.",
+            status_code=429,
+        )
+    if "api_key" in raw or "permission_denied" in raw or "unauthenticated" in raw or "401" in raw or "403" in raw:
+        return AIProcessingError(
+            "AI service authentication failed. Please check the configured GEMINI_API_KEY in backend/.env.",
+            status_code=503,
+        )
+    if "timeout" in raw or "deadline" in raw:
+        return AIProcessingError(
+            f"The AI service timed out during {context}. Please try again.",
+            status_code=504,
+        )
+    return AIProcessingError(
+        f"The AI service could not complete {context}. Please try again.",
+        status_code=502,
+    )
+
+
 def _get_client(settings: Settings) -> genai.Client:
     if not settings.has_api_key:
         raise AIConfigurationError(
@@ -127,10 +156,7 @@ def extract_text_from_image_bytes(
             ),
         )
     except Exception as exc:
-        raise AIProcessingError(
-            f"Vision text extraction failed: {exc}",
-            status_code=502,
-        ) from exc
+        raise _format_upstream_error("image text extraction", exc) from exc
 
     raw = (response.text or "").strip()
     if not raw:
@@ -183,10 +209,7 @@ def analyze_extraction_to_brief(
             ),
         )
     except Exception as exc:
-        raise AIProcessingError(
-            f"AI analysis failed: {exc}",
-            status_code=502,
-        ) from exc
+        raise _format_upstream_error("brief analysis", exc) from exc
 
     raw = (response.text or "").strip()
     if not raw:

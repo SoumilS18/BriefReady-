@@ -10,11 +10,16 @@ import {
   Plus,
   Trash2,
   RotateCcw,
+  RefreshCw,
   FileText,
   Info,
+  Loader2,
+  AlertCircle,
+  Undo2,
+  X,
 } from 'lucide-react';
 import DeliverablesChecklist from './DeliverablesChecklist';
-import { formatBriefAsMarkdown, formatQuestionsOnly } from '../utils/formatBrief';
+import { formatBriefAsMarkdown, formatSectionAsText } from '../utils/formatBrief';
 
 const PRIORITY_STYLES = {
   high: 'border-rose-500/30 bg-rose-500/10 text-rose-300',
@@ -22,45 +27,88 @@ const PRIORITY_STYLES = {
   low: 'border-slate-600 bg-surface-elevated text-slate-300',
 };
 
-function SectionHeader({ icon: Icon, iconColor, title, count, onAdd, addLabel }) {
+function SectionHeader({
+  icon: Icon,
+  iconColor,
+  title,
+  count,
+  onAdd,
+  addLabel,
+  onCopy,
+  isCopied,
+}) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2.5">
         <Icon className={`h-4.5 w-4.5 ${iconColor}`} />
         <h3 className="text-base font-semibold text-white">{title}</h3>
-        <span className="rounded-full border border-surface-border bg-surface-elevated px-2 py-0.5 text-xs font-medium text-slate-300">
-          {count}
-        </span>
+        {typeof count === 'number' && (
+          <span className="rounded-full border border-surface-border bg-surface-elevated px-2 py-0.5 text-xs font-medium text-slate-300">
+            {count}
+          </span>
+        )}
       </div>
-      {onAdd && (
-        <button type="button" onClick={onAdd} className="btn-secondary py-1.5 text-xs">
-          <Plus className="h-3.5 w-3.5" />
-          {addLabel}
-        </button>
-      )}
+      <div className="flex items-center gap-2">
+        {onCopy && (
+          <button
+            type="button"
+            onClick={onCopy}
+            className="btn-secondary py-1.5 text-xs"
+            aria-label={`Copy ${title}`}
+          >
+            {isCopied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                Copied
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                Copy
+              </>
+            )}
+          </button>
+        )}
+        {onAdd && (
+          <button type="button" onClick={onAdd} className="btn-secondary py-1.5 text-xs">
+            <Plus className="h-3.5 w-3.5" />
+            {addLabel}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
 
-export default function BriefOutput({ brief, onChange, onReset }) {
-  const [copiedType, setCopiedType] = useState(null);
+export default function BriefOutput({
+  brief,
+  onChange,
+  onResetEdits,
+  onClearBrief,
+  onRegenerate,
+  hasEdits,
+  isRegenerating,
+  error,
+  onClearError,
+}) {
+  const [copiedKey, setCopiedKey] = useState(null);
+  const [confirmAction, setConfirmAction] = useState(null); // 'clear' | 'reset' | null
 
-  const copyText = async (content, type) => {
+  const copyText = async (content, key) => {
     try {
       await navigator.clipboard.writeText(content);
-      setCopiedType(type);
-      setTimeout(() => setCopiedType(null), 2000);
     } catch {
-      // Fallback for restricted clipboard environments
       const area = document.createElement('textarea');
       area.value = content;
       document.body.appendChild(area);
       area.select();
       document.execCommand('copy');
       document.body.removeChild(area);
-      setCopiedType(type);
-      setTimeout(() => setCopiedType(null), 2000);
     }
+    setCopiedKey(key);
+    setTimeout(() => {
+      setCopiedKey((current) => (current === key ? null : current));
+    }, 2200);
   };
 
   const updateField = (key, value) => {
@@ -98,7 +146,13 @@ export default function BriefOutput({ brief, onChange, onReset }) {
                   {brief.source_metadata.filename}
                 </span>
               )}
-              <span className="text-slate-500">All fields are editable</span>
+              {hasEdits ? (
+                <span className="rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 font-medium text-amber-300">
+                  Edited
+                </span>
+              ) : (
+                <span className="text-slate-500">All sections editable</span>
+              )}
             </div>
             <input
               type="text"
@@ -120,30 +174,14 @@ export default function BriefOutput({ brief, onChange, onReset }) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => copyText(formatQuestionsOnly(brief), 'questions')}
-              className="btn-secondary text-xs sm:text-sm"
-            >
-              {copiedType === 'questions' ? (
-                <>
-                  <Check className="h-4 w-4 text-emerald-400" />
-                  Questions Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4" />
-                  Copy Questions
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => copyText(formatBriefAsMarkdown(brief), 'brief')}
+              disabled={isRegenerating}
+              onClick={() => copyText(formatBriefAsMarkdown(brief), 'full')}
               className="btn-primary text-xs sm:text-sm"
             >
-              {copiedType === 'brief' ? (
+              {copiedKey === 'full' ? (
                 <>
                   <Check className="h-4 w-4" />
-                  Brief Copied
+                  Brief Copied!
                 </>
               ) : (
                 <>
@@ -152,17 +190,108 @@ export default function BriefOutput({ brief, onChange, onReset }) {
                 </>
               )}
             </button>
+
             <button
               type="button"
-              onClick={onReset}
+              disabled={isRegenerating}
+              onClick={onRegenerate}
               className="btn-secondary text-xs sm:text-sm"
-              title="Start a new analysis"
+              title="Re-run AI analysis on the original request"
+            >
+              {isRegenerating ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Regenerating...
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="h-4 w-4" />
+                  Regenerate
+                </>
+              )}
+            </button>
+
+            {hasEdits && (
+              <button
+                type="button"
+                disabled={isRegenerating}
+                onClick={() => setConfirmAction('reset')}
+                className="btn-secondary text-xs sm:text-sm"
+                title="Discard manual edits and restore original AI output"
+              >
+                <Undo2 className="h-4 w-4" />
+                Reset Edits
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={isRegenerating}
+              onClick={() => setConfirmAction('clear')}
+              className="btn-secondary text-xs text-rose-300 hover:border-rose-500/40 hover:text-rose-200 sm:text-sm"
+              title="Clear the current brief and start over"
             >
               <RotateCcw className="h-4 w-4" />
-              New
+              Clear Brief
             </button>
           </div>
         </div>
+
+        {/* Inline Confirmation Banner for Destructive Actions */}
+        {confirmAction && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+              <span>
+                {confirmAction === 'clear'
+                  ? 'Clear the current brief and return to the input screen? Any unsaved edits will be lost.'
+                  : 'Discard all manual edits and restore the original AI-generated brief?'}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const action = confirmAction;
+                  setConfirmAction(null);
+                  if (action === 'clear') onClearBrief();
+                  if (action === 'reset') onResetEdits();
+                }}
+                className="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400"
+              >
+                {confirmAction === 'clear' ? 'Yes, Clear Brief' : 'Yes, Reset Edits'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmAction(null)}
+                className="rounded-md border border-surface-border bg-surface-elevated px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:text-white"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Regenerate / Runtime Error Banner */}
+        {error && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={onClearError}
+              className="rounded p-1 text-rose-300 transition hover:bg-rose-500/20"
+              aria-label="Dismiss error"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
         {/* AI Review Notes & Extraction Warnings */}
         {(brief.ai_notes?.length > 0 || sourceWarnings.length > 0) && (
@@ -189,20 +318,18 @@ export default function BriefOutput({ brief, onChange, onReset }) {
         )}
       </section>
 
-      {/* 1. Original Request / Extracted Content */}
+      {/* 1. Original Client Request (Read-only) */}
       <section className="card p-5 sm:p-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <FileText className="h-4.5 w-4.5 text-slate-400" />
-            <h3 className="text-base font-semibold text-white">
-              {brief.source_metadata?.source_type === 'image' ||
-              brief.source_metadata?.source_type === 'document'
-                ? 'Original Request / Extracted Content'
-                : 'Original Request'}
-            </h3>
-          </div>
-          <span className="text-xs text-slate-500">Read-only · preserved verbatim</span>
-        </div>
+        <SectionHeader
+          icon={FileText}
+          iconColor="text-slate-400"
+          title="Original Client Request"
+          onCopy={() => copyText(formatSectionAsText('original', brief), 'original')}
+          isCopied={copiedKey === 'original'}
+        />
+        <p className="mb-2 text-xs text-slate-500">
+          Read-only source preserved verbatim so edits below never alter the original input.
+        </p>
         <div className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-surface-border bg-surface-base p-4 text-sm leading-relaxed text-slate-300">
           {brief.original_request}
         </div>
@@ -215,6 +342,8 @@ export default function BriefOutput({ brief, onChange, onReset }) {
           iconColor="text-emerald-400"
           title="Confirmed Requirements"
           count={brief.confirmed_requirements.length}
+          onCopy={() => copyText(formatSectionAsText('confirmed', brief), 'confirmed')}
+          isCopied={copiedKey === 'confirmed'}
           addLabel="Add"
           onAdd={() =>
             updateField('confirmed_requirements', [
@@ -232,7 +361,7 @@ export default function BriefOutput({ brief, onChange, onReset }) {
             {brief.confirmed_requirements.map((item) => (
               <li
                 key={item.id}
-                className="rounded-lg border border-surface-border bg-surface-base p-3.5"
+                className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.03] p-3.5"
               >
                 <div className="flex items-start gap-3">
                   <input
@@ -279,13 +408,15 @@ export default function BriefOutput({ brief, onChange, onReset }) {
         )}
       </section>
 
-      {/* 3. Unclear / Ambiguous Requirements */}
+      {/* 3. Unclear Requirements */}
       <section className="card p-5 sm:p-6">
         <SectionHeader
           icon={AlertTriangle}
           iconColor="text-amber-400"
           title="Unclear Requirements"
           count={brief.ambiguous_requirements.length}
+          onCopy={() => copyText(formatSectionAsText('unclear', brief), 'unclear')}
+          isCopied={copiedKey === 'unclear'}
           addLabel="Add"
           onAdd={() =>
             updateField('ambiguous_requirements', [
@@ -350,13 +481,15 @@ export default function BriefOutput({ brief, onChange, onReset }) {
         )}
       </section>
 
-      {/* 4. Missing Information / Decisions */}
+      {/* 4. Missing Information */}
       <section className="card p-5 sm:p-6">
         <SectionHeader
           icon={FileWarning}
           iconColor="text-rose-400"
           title="Missing Information"
           count={brief.missing_information.length}
+          onCopy={() => copyText(formatSectionAsText('missing', brief), 'missing')}
+          isCopied={copiedKey === 'missing'}
           addLabel="Add"
           onAdd={() =>
             updateField('missing_information', [
@@ -372,7 +505,7 @@ export default function BriefOutput({ brief, onChange, onReset }) {
             {brief.missing_information.map((item) => (
               <li
                 key={item.id}
-                className="rounded-lg border border-surface-border bg-surface-base p-3.5"
+                className="rounded-lg border border-rose-500/20 bg-rose-500/[0.02] p-3.5"
               >
                 <div className="flex items-start gap-3">
                   <select
@@ -430,13 +563,15 @@ export default function BriefOutput({ brief, onChange, onReset }) {
         )}
       </section>
 
-      {/* 5. Suggested Clarification Questions */}
+      {/* 5. Clarification Questions */}
       <section className="card p-5 sm:p-6">
         <SectionHeader
           icon={HelpCircle}
           iconColor="text-cyan-400"
           title="Clarification Questions"
           count={brief.clarification_questions.length}
+          onCopy={() => copyText(formatSectionAsText('questions', brief), 'questions')}
+          isCopied={copiedKey === 'questions'}
           addLabel="Add"
           onAdd={() =>
             updateField('clarification_questions', [
@@ -504,6 +639,8 @@ export default function BriefOutput({ brief, onChange, onReset }) {
       <DeliverablesChecklist
         deliverables={brief.deliverables}
         onChange={(next) => updateField('deliverables', next)}
+        onCopy={() => copyText(formatSectionAsText('deliverables', brief), 'deliverables')}
+        isCopied={copiedKey === 'deliverables'}
       />
     </div>
   );

@@ -1,6 +1,11 @@
-import { Plus, Trash2, CheckSquare, AlertTriangle } from 'lucide-react';
+import { Plus, Trash2, CheckSquare, AlertTriangle, Copy, Check } from 'lucide-react';
 
-export default function DeliverablesChecklist({ deliverables, onChange }) {
+export default function DeliverablesChecklist({
+  deliverables,
+  onChange,
+  onCopy,
+  isCopied,
+}) {
   const completedCount = deliverables.filter((d) => d.completed).length;
 
   const updateItem = (id, patch) => {
@@ -34,10 +39,32 @@ export default function DeliverablesChecklist({ deliverables, onChange }) {
             {completedCount}/{deliverables.length} done
           </span>
         </div>
-        <button type="button" onClick={addItem} className="btn-secondary py-1.5 text-xs">
-          <Plus className="h-3.5 w-3.5" />
-          Add Deliverable
-        </button>
+        <div className="flex items-center gap-2">
+          {onCopy && (
+            <button
+              type="button"
+              onClick={onCopy}
+              className="btn-secondary py-1.5 text-xs"
+              aria-label="Copy Deliverables Checklist"
+            >
+              {isCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy
+                </>
+              )}
+            </button>
+          )}
+          <button type="button" onClick={addItem} className="btn-secondary py-1.5 text-xs">
+            <Plus className="h-3.5 w-3.5" />
+            Add Deliverable
+          </button>
+        </div>
       </div>
 
       {deliverables.length === 0 ? (

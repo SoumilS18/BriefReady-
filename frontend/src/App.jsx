@@ -11,6 +11,16 @@ import {
 } from './services/api';
 
 const STORAGE_KEY = 'briefready_latest_brief_v1';
+const ORIGINAL_STORAGE_KEY = 'briefready_original_brief_v1';
+
+function readStoredJson(key) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
   const [view, setView] = useState('home');
@@ -18,15 +28,12 @@ export default function App() {
     ai_configured: null,
     max_upload_size_mb: 10,
   });
-  const [brief, setBrief] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [brief, setBrief] = useState(() => readStoredJson(STORAGE_KEY));
+  const [originalBrief, setOriginalBrief] = useState(
+    () => readStoredJson(ORIGINAL_STORAGE_KEY) || readStoredJson(STORAGE_KEY)
+  );
   const [isLoading, setIsLoading] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -36,7 +43,7 @@ export default function App() {
         if (active) setHealth(data);
       })
       .catch(() => {
-        // Keep defaults if backend isn't running yet.
+        // Keep defaults if backend isn't reachable yet.
       });
     return () => {
       active = false;
@@ -50,10 +57,15 @@ export default function App() {
       } else {
         localStorage.removeItem(STORAGE_KEY);
       }
+      if (originalBrief) {
+        localStorage.setItem(ORIGINAL_STORAGE_KEY, JSON.stringify(originalBrief));
+      } else {
+        localStorage.removeItem(ORIGINAL_STORAGE_KEY);
+      }
     } catch {
       // Ignore storage quota errors.
     }
-  }, [brief]);
+  }, [brief, originalBrief]);
 
   const runAnalysis = async (fn) => {
     setIsLoading(true);
@@ -61,6 +73,7 @@ export default function App() {
     try {
       const result = await fn();
       setBrief(result);
+      setOriginalBrief(result);
     } catch (err) {
       setError(err?.message || 'Something went wrong while generating the brief.');
     } finally {
@@ -68,8 +81,45 @@ export default function App() {
     }
   };
 
+  const handleRegenerate = async () => {
+    if (!brief?.original_request) return;
+    setIsRegenerating(true);
+    setError('');
+    try {
+      const previousMeta = brief.source_metadata;
+      const result = await analyzeText(brief.original_request);
+      const merged = {
+        ...result,
+        source_metadata: previousMeta || result.source_metadata,
+      };
+      setBrief(merged);
+      setOriginalBrief(merged);
+    } catch (err) {
+      setError(err?.message || 'Could not regenerate the brief. Please try again.');
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
+  const handleResetEdits = () => {
+    if (originalBrief) {
+      setBrief(structuredClone(originalBrief));
+      setError('');
+    }
+  };
+
+  const handleClearBrief = () => {
+    setBrief(null);
+    setOriginalBrief(null);
+    setError('');
+  };
+
+  const hasEdits =
+    Boolean(brief && originalBrief) &&
+    JSON.stringify(brief) !== JSON.stringify(originalBrief);
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <Navbar
         view={view}
         onNavigate={(nextView) => setView(nextView)}
@@ -105,10 +155,13 @@ export default function App() {
               <BriefOutput
                 brief={brief}
                 onChange={setBrief}
-                onReset={() => {
-                  setBrief(null);
-                  setError('');
-                }}
+                onResetEdits={handleResetEdits}
+                onClearBrief={handleClearBrief}
+                onRegenerate={handleRegenerate}
+                hasEdits={hasEdits}
+                isRegenerating={isRegenerating}
+                error={error}
+                onClearError={() => setError('')}
               />
             )}
           </main>

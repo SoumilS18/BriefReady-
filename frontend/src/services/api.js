@@ -8,53 +8,57 @@ async function parseErrorResponse(response) {
       return data.detail[0].msg;
     }
   } catch {
-    // Ignore JSON parsing errors and fall through to status text.
+    // Ignore JSON parsing errors and fall through to generic status message.
+  }
+
+  if (response.status >= 500) {
+    return 'The server encountered an error while processing your request. Please try again.';
   }
   return response.statusText || `Request failed (${response.status})`;
 }
 
-export async function fetchHealth() {
-  const response = await fetch(`${API_BASE}/api/health`);
+async function safeFetch(url, options) {
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    throw new Error(
+      'Unable to reach the BriefReady server. Please check your connection and make sure the backend is running.'
+    );
+  }
+
   if (!response.ok) {
     throw new Error(await parseErrorResponse(response));
   }
   return response.json();
 }
 
-export async function analyzeText(text) {
-  const response = await fetch(`${API_BASE}/api/briefs/analyze-text`, {
+export function fetchHealth() {
+  return safeFetch(`${API_BASE}/api/health`);
+}
+
+export function analyzeText(text) {
+  return safeFetch(`${API_BASE}/api/briefs/analyze-text`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
   });
-  if (!response.ok) {
-    throw new Error(await parseErrorResponse(response));
-  }
-  return response.json();
 }
 
-export async function analyzeImage(file) {
+export function analyzeImage(file) {
   const formData = new FormData();
   formData.append('file', file);
-  const response = await fetch(`${API_BASE}/api/briefs/analyze-image`, {
+  return safeFetch(`${API_BASE}/api/briefs/analyze-image`, {
     method: 'POST',
     body: formData,
   });
-  if (!response.ok) {
-    throw new Error(await parseErrorResponse(response));
-  }
-  return response.json();
 }
 
-export async function analyzeDocument(file) {
+export function analyzeDocument(file) {
   const formData = new FormData();
   formData.append('file', file);
-  const response = await fetch(`${API_BASE}/api/briefs/analyze-document`, {
+  return safeFetch(`${API_BASE}/api/briefs/analyze-document`, {
     method: 'POST',
     body: formData,
   });
-  if (!response.ok) {
-    throw new Error(await parseErrorResponse(response));
-  }
-  return response.json();
 }
