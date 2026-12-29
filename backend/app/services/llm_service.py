@@ -49,8 +49,9 @@ STRICT GROUNDING RULES:
 4. Put unstated essentials that affect scope, cost, or delivery (e.g., target audience, tech stack, hosting, budget, deadline, content/assets ownership, integrations, authentication, responsiveness, maintenance) in `missing_information`. Only list items that are genuinely missing from the input and relevant to this specific project.
 5. Generate polite, actionable, client-ready `clarification_questions` directly tied to the ambiguous statements and missing information.
 6. Build a practical `deliverables` checklist grounded strictly in the request. If a deliverable depends on unconfirmed details, mark `needs_review: true` and note it as tentative in the description. Do NOT mark any deliverable as completed (`completed: false`).
-7. Keep IDs short and unique within each list (e.g., req-1, amb-1, miss-1, q-1, del-1).
-8. Keep tone professional, concise, and neutral. When in doubt, flag for human review rather than assuming."""
+7. If the input is insufficient to define a real project scope (e.g., only a greeting or a vague one-liner), explicitly state that the input is insufficient in `summary`, keep `confirmed_requirements` and `deliverables` minimal or empty, and put what is needed into `missing_information` and `clarification_questions`.
+8. Keep IDs short and unique within each list (e.g., req-1, amb-1, miss-1, q-1, del-1).
+9. Keep tone professional, concise, and neutral. When in doubt, flag for human review rather than assuming."""
 
 
 OCR_SYSTEM_INSTRUCTION = """You are an accurate OCR transcription assistant.

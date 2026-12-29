@@ -193,7 +193,7 @@ export default function BriefOutput({ brief, onChange, onReset }) {
       <section className="card p-5 sm:p-6">
         <div className="mb-3 flex items-center gap-2.5">
           <FileText className="h-4.5 w-4.5 text-slate-400" />
-          <h3 className="text-base font-semibold text-white">Original Client Request</h3>
+          <h3 className="text-base font-semibold text-white">Original Request</h3>
         </div>
         <div className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-surface-border bg-surface-base p-4 text-sm leading-relaxed text-slate-300">
           {brief.original_request}
@@ -276,7 +276,7 @@ export default function BriefOutput({ brief, onChange, onReset }) {
         <SectionHeader
           icon={AlertTriangle}
           iconColor="text-amber-400"
-          title="Unclear / Ambiguous Requirements"
+          title="Unclear Requirements"
           count={brief.ambiguous_requirements.length}
           addLabel="Add"
           onAdd={() =>
@@ -347,7 +347,7 @@ export default function BriefOutput({ brief, onChange, onReset }) {
         <SectionHeader
           icon={FileWarning}
           iconColor="text-rose-400"
-          title="Missing Information / Decisions"
+          title="Missing Information"
           count={brief.missing_information.length}
           addLabel="Add"
           onAdd={() =>
@@ -427,7 +427,7 @@ export default function BriefOutput({ brief, onChange, onReset }) {
         <SectionHeader
           icon={HelpCircle}
           iconColor="text-cyan-400"
-          title="Suggested Clarification Questions"
+          title="Clarification Questions"
           count={brief.clarification_questions.length}
           addLabel="Add"
           onAdd={() =>

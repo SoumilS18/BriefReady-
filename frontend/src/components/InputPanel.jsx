@@ -108,6 +108,10 @@ export default function InputPanel({
 
     if (activeTab === 'text') {
       const trimmed = text.trim();
+      if (!trimmed) {
+        setLocalError('Please paste a client request before generating a brief.');
+        return;
+      }
       if (trimmed.length < 10) {
         setLocalError('Please paste at least 10 characters of client requirements.');
         return;
@@ -128,10 +132,7 @@ export default function InputPanel({
     }
   };
 
-  const canSubmit =
-    !isLoading &&
-    ((activeTab === 'text' && text.trim().length >= 10) ||
-      (activeTab !== 'text' && Boolean(selectedFile)));
+  const canSubmit = !isLoading;
 
   return (
     <section className="card overflow-hidden">
@@ -300,7 +301,7 @@ export default function InputPanel({
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                Generate Project Brief
+                Generate Brief
               </>
             )}
           </button>

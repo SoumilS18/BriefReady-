@@ -11,22 +11,22 @@ import {
 
 const BENEFITS = [
   {
-    icon: AlertTriangle,
-    title: 'Spot ambiguity before you quote',
+    icon: CheckSquare,
+    title: 'Requirement Extraction',
     description:
-      'Automatically separates confirmed facts from vague requests like "modern", "fast", or "simple" so nothing slips through the cracks.',
+      'Turns messy emails, notes, and messages into structured confirmed requirements grounded directly in what the client stated.',
+  },
+  {
+    icon: AlertTriangle,
+    title: 'Ambiguity Detection',
+    description:
+      'Separates confirmed facts from vague requests like "modern", "fast", or "simple" and flags unclear expectations for review.',
   },
   {
     icon: HelpCircle,
-    title: 'Ready-to-send clarification questions',
+    title: 'Smart Clarification',
     description:
-      'Generates focused questions for every missing decision—budget, timeline, integrations, or content ownership—without inventing requirements.',
-  },
-  {
-    icon: CheckSquare,
-    title: 'Editable briefs & checklists',
-    description:
-      'Review, edit any line inline, check off deliverables as you scope, and copy a clean Markdown brief in one click.',
+      'Identifies missing decisions and generates ready-to-send clarification questions before you quote or start development.',
   },
 ];
 
@@ -59,9 +59,9 @@ export default function HomePage({ onGetStarted }) {
         </div>
 
         <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
-          Turn messy client requests into{' '}
+          Turn Unclear Client Requests into{' '}
           <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
-            clear project briefs
+            Clear Project Briefs.
           </span>
         </h1>
 
