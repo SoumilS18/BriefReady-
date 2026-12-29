@@ -61,42 +61,18 @@ export default function HomePage({ onGetStarted }) {
           </div>
         </div>
 
-        {/* Right Highlight Card echoing the reference stat block */}
+        {/* Right Hero Video */}
         <div className="lg:col-span-5">
-          <div className="olive-surface p-5 sm:p-6">
-            <div className="rounded-2xl bg-olive-card p-5">
-              <p className="text-xs font-medium text-olive-muted">
-                Every brief outputs
-              </p>
-              <div className="mt-3 grid grid-cols-3 gap-4">
-                <div>
-                  <p className="text-3xl font-semibold text-cream">3</p>
-                  <p className="mt-0.5 text-xs text-olive-muted">Input types</p>
-                </div>
-                <div>
-                  <p className="text-3xl font-semibold text-cream">6</p>
-                  <p className="mt-0.5 text-xs text-olive-muted">Sections</p>
-                </div>
-                <div>
-                  <p className="text-3xl font-semibold text-leaf">0</p>
-                  <p className="mt-0.5 text-xs text-olive-muted">Logins</p>
-                </div>
-              </div>
-            </div>
-            <div className="mt-4 space-y-2.5 px-1 text-xs text-olive-muted">
-              <div className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-cream-butter" />
-                <span>Verbatim source quotes preserved for every fact</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-leaf" />
-                <span>Vision OCR for chat screenshots & handwritten notes</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-warn" />
-                <span>Ambiguous & missing details flagged automatically</span>
-              </div>
-            </div>
+          <div className="olive-surface overflow-hidden p-2 shadow-xl shadow-black/25">
+            <video
+              src="/hero-demo.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="aspect-[16/10] w-full rounded-2xl bg-olive-deep object-cover"
+              aria-label="BriefReady demo video"
+            />
           </div>
         </div>
       </section>
