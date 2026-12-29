@@ -34,6 +34,10 @@ class _ImageOCRPayload(BaseModel):
         default="",
         description="Verbatim readable text extracted from the image in reading order.",
     )
+    contains_project_request: bool = Field(
+        default=True,
+        description="False if the image has no meaningful client request, project instructions, or work requirements (e.g., unrelated photo, meme, blank image).",
+    )
     warnings: list[str] = Field(
         default_factory=list,
         description="Notes about blurry, cropped, handwritten, or illegible parts, if any.",
@@ -55,11 +59,13 @@ STRICT GROUNDING RULES:
 
 
 OCR_SYSTEM_INSTRUCTION = """You are an accurate OCR transcription assistant.
-Transcribe ALL readable text from the uploaded image (screenshots of chats/emails, handwritten notes, or project instructions) verbatim and in reading order.
-- For chat screenshots (like WhatsApp/Slack), preserve sender names and message order when visible.
+Transcribe ALL readable text from the uploaded image (screenshots of WhatsApp/Slack/email conversations, handwritten notes, or project instructions) verbatim and in reading order.
+- For chat or email screenshots with multiple messages, preserve sender names, timestamps (when visible), and exact message order so context is preserved.
+- Preserve all names, numbers, dates, currencies, budgets, URLs, and technical specifications accurately.
 - Do NOT summarize, interpret, or invent missing words.
 - If any text is blurry, cut off, or illegible, write [illegible] in place of those words and add a brief warning explaining what could not be read.
-- If there is no readable text in the image, return an empty string for extracted_text."""
+- Set `contains_project_request` to `false` if the image does not contain any meaningful project request, work instructions, or client requirements (for example, a blank page, unrelated photo, or pure noise).
+- If there is no readable text in the image, return an empty string for `extracted_text` and set `contains_project_request` to `false`."""
 
 
 def _get_client(settings: Settings) -> genai.Client:
@@ -107,11 +113,15 @@ def extract_text_from_image_bytes(
 
     try:
         payload = _ImageOCRPayload.model_validate_json(raw)
-    except Exception as exc:
+    except Exception:
         # Fallback if the model returned non-JSON text unexpectedly
         return raw, ["OCR response was returned as plain text; please double-check extracted wording."]
 
-    return payload.extracted_text, payload.warnings
+    warnings = list(payload.warnings)
+    if not payload.contains_project_request and payload.extracted_text.strip():
+        warnings.append("__NO_PROJECT_REQUEST__")
+
+    return payload.extracted_text, warnings
 
 
 def analyze_extraction_to_brief(

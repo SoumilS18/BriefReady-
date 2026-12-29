@@ -189,11 +189,19 @@ export default function BriefOutput({ brief, onChange, onReset }) {
         )}
       </section>
 
-      {/* 1. Original Client Request */}
+      {/* 1. Original Request / Extracted Content */}
       <section className="card p-5 sm:p-6">
-        <div className="mb-3 flex items-center gap-2.5">
-          <FileText className="h-4.5 w-4.5 text-slate-400" />
-          <h3 className="text-base font-semibold text-white">Original Request</h3>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <FileText className="h-4.5 w-4.5 text-slate-400" />
+            <h3 className="text-base font-semibold text-white">
+              {brief.source_metadata?.source_type === 'image' ||
+              brief.source_metadata?.source_type === 'document'
+                ? 'Original Request / Extracted Content'
+                : 'Original Request'}
+            </h3>
+          </div>
+          <span className="text-xs text-slate-500">Read-only · preserved verbatim</span>
         </div>
         <div className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-surface-border bg-surface-base p-4 text-sm leading-relaxed text-slate-300">
           {brief.original_request}

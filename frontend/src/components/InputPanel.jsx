@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FileText,
   Image as ImageIcon,
@@ -9,6 +9,8 @@ import {
   AlertCircle,
   Sparkles,
   FileCheck,
+  RefreshCw,
+  RotateCcw,
 } from 'lucide-react';
 import SamplePrompts from './SamplePrompts';
 
@@ -43,9 +45,20 @@ export default function InputPanel({
   const [activeTab, setActiveTab] = useState('text');
   const [text, setText] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [localError, setLocalError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (activeTab === 'image' && selectedFile) {
+      const url = URL.createObjectURL(selectedFile);
+      setImagePreviewUrl(url);
+      return () => URL.revokeObjectURL(url);
+    }
+    setImagePreviewUrl(null);
+    return undefined;
+  }, [activeTab, selectedFile]);
 
   const maxBytes = maxUploadSizeMb * 1024 * 1024;
   const displayError = localError || error;
@@ -245,42 +258,96 @@ export default function InputPanel({
             </div>
 
             {selectedFile && (
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-cyan-500/30 bg-cyan-500/5 px-3.5 py-2.5">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <FileCheck className="h-4 w-4 shrink-0 text-cyan-400" />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-100">
-                      {selectedFile.name}
-                    </p>
-                    <p className="text-xs text-slate-400">{formatBytes(selectedFile.size)}</p>
+              <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-3.5">
+                {activeTab === 'image' && imagePreviewUrl && (
+                  <div className="mb-3 overflow-hidden rounded-lg border border-surface-border bg-surface-base">
+                    <img
+                      src={imagePreviewUrl}
+                      alt={`Preview of ${selectedFile.name}`}
+                      className="max-h-64 w-full object-contain"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <FileCheck className="h-4 w-4 shrink-0 text-cyan-400" />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-100">
+                        {selectedFile.name}
+                      </p>
+                      <p className="text-xs text-slate-400">{formatBytes(selectedFile.size)}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        fileInputRef.current?.click();
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md border border-surface-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:text-white disabled:opacity-50"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      Replace
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedFile(null);
+                        setLocalError('');
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                      className="rounded-md p-1 text-slate-400 transition hover:bg-surface-elevated hover:text-white disabled:opacity-50"
+                      aria-label="Remove selected file"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedFile(null);
-                    setLocalError('');
-                    if (fileInputRef.current) fileInputRef.current.value = '';
-                  }}
-                  className="rounded-md p-1 text-slate-400 transition hover:bg-surface-elevated hover:text-white"
-                  aria-label="Remove selected file"
-                >
-                  <X className="h-4 w-4" />
-                </button>
               </div>
             )}
+          </div>
+        )}
+
+        {isLoading && (
+          <div className="space-y-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 px-3.5 py-3">
+            <div className="flex items-center justify-between text-xs text-cyan-200">
+              <span className="font-medium">
+                {activeTab === 'image'
+                  ? 'Reading image text with vision AI, then structuring brief...'
+                  : activeTab === 'document'
+                    ? 'Extracting document text, then structuring brief...'
+                    : 'Analyzing requirements and flagging ambiguities...'}
+              </span>
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-400" />
+            </div>
+            <div className="h-1 w-full overflow-hidden rounded-full bg-surface-elevated">
+              <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" />
+            </div>
           </div>
         )}
 
         {displayError && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-200"
+            className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-200"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-            <p className="leading-relaxed">{displayError}</p>
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <p className="leading-relaxed">{displayError}</p>
+            </div>
+            {!localError && error && !isLoading && (
+              <button
+                type="submit"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-rose-400/30 bg-rose-500/20 px-2.5 py-1 text-xs font-medium text-rose-100 transition hover:bg-rose-500/30"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Retry
+              </button>
+            )}
           </div>
         )}
 

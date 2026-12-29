@@ -71,6 +71,12 @@ def extract_from_image(
             status_code=422,
         )
 
+    if "__NO_PROJECT_REQUEST__" in warnings:
+        raise ExtractionError(
+            f"The image '{safe_name}' does not appear to contain project requirements or client instructions. Please upload a relevant screenshot, email, or note.",
+            status_code=422,
+        )
+
     return ExtractionResult(
         source_type="image",
         original_text=cleaned,
