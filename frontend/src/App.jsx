@@ -32,8 +32,6 @@ export default function App() {
   const [originalBrief, setOriginalBrief] = useState(
     () => readStoredJson(ORIGINAL_STORAGE_KEY) || readStoredJson(STORAGE_KEY)
   );
-  // Kept strictly in memory (never written to disk or localStorage) so Regenerate
-  // can reprocess the original image/document during the current session only.
   const [lastInput, setLastInput] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
@@ -151,7 +149,7 @@ export default function App() {
     JSON.stringify(brief) !== JSON.stringify(originalBrief);
 
   return (
-    <div className="flex min-h-screen flex-col bg-stone-warm text-ink">
+    <div className="flex min-h-screen flex-col bg-olive-canvas text-cream">
       <Navbar
         view={view}
         onNavigate={(nextView) => setView(nextView)}
@@ -162,21 +160,23 @@ export default function App() {
         {view === 'home' ? (
           <HomePage onGetStarted={() => setView('workspace')} />
         ) : (
-          <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-            <div className="mb-8 border-b border-stone-rule pb-6">
-              <p className="editorial-label mb-1.5 text-forest">Workspace</p>
-              <h1 className="font-serif text-3xl text-ink sm:text-4xl">
-                {brief ? 'Project Brief Review' : 'New Project Brief'}
-              </h1>
-              <p className="mt-1.5 max-w-2xl text-sm text-ink-muted">
-                {brief
-                  ? 'Review each section below, edit inline, check off deliverables, and copy your finished brief.'
-                  : 'Provide a client email, chat screenshot, PDF, or Word document to generate a structured, editable brief.'}
-              </p>
+          <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-cream sm:text-3xl">
+                  {brief ? 'Review Your ' : 'Create Your '}
+                  <span className="text-leaf">Project Brief</span>
+                </h1>
+                <p className="mt-1 text-sm text-olive-muted">
+                  {brief
+                    ? 'Edit any requirement, check off deliverables, and copy your finished brief.'
+                    : 'Paste text, upload a screenshot, or attach a PDF/DOCX to get started.'}
+                </p>
+              </div>
             </div>
 
             {!brief ? (
-              <div className="grid gap-8 lg:grid-cols-12">
+              <div className="grid gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-8">
                   <InputPanel
                     onAnalyzeText={(text) =>
@@ -195,47 +195,47 @@ export default function App() {
                   />
                 </div>
 
-                {/* Editorial Side Guide */}
-                <aside className="space-y-6 border-t border-stone-rule pt-6 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                  <div>
-                    <p className="editorial-label mb-3 text-ink">What you will receive</p>
-                    <ul className="space-y-3 text-sm text-ink-muted">
+                {/* Olive Tips Card + Butter Cream Note */}
+                <aside className="space-y-4 lg:col-span-4">
+                  <div className="olive-surface p-5">
+                    <p className="text-sm font-semibold text-cream">What gets extracted</p>
+                    <ul className="mt-4 space-y-3 text-xs text-olive-muted">
                       <li className="flex items-start gap-2.5">
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-lime-soft ring-1 ring-ink/30" />
+                        <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-leaf" />
                         <span>
-                          <strong className="font-medium text-ink">Confirmed</strong>{' '}
-                          requirements backed by verbatim quotes.
+                          <strong className="font-medium text-cream">Confirmed</strong>{' '}
+                          requirements with verbatim quotes
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-terracotta" />
+                        <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-warn" />
                         <span>
-                          <strong className="font-medium text-ink">Unclear</strong> phrasing
-                          flagged for human review.
+                          <strong className="font-medium text-cream">Unclear</strong>{' '}
+                          statements flagged for review
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-forest" />
+                        <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cream-butter" />
                         <span>
-                          <strong className="font-medium text-ink">Missing</strong>{' '}
-                          decisions prioritized by scope impact.
+                          <strong className="font-medium text-cream">Missing</strong>{' '}
+                          decisions prioritized by impact
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full border border-ink/40 bg-stone-paper" />
+                        <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-cream" />
                         <span>
-                          <strong className="font-medium text-ink">Questions</strong> and an
-                          editable deliverables checklist.
+                          <strong className="font-medium text-cream">Questions</strong>{' '}
+                          and checkable deliverables
                         </span>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="border-t border-stone-rule pt-5">
-                    <p className="editorial-label mb-2 text-ink">Grounding Note</p>
-                    <p className="text-xs leading-relaxed text-ink-muted">
+                  <div className="rounded-3xl bg-cream-butter p-5 text-olive-ink">
+                    <p className="text-sm font-semibold">Grounded by design</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-olive-ink/85">
                       BriefReady never invents features, budgets, or deadlines. Uploaded
-                      files are processed in memory and are not permanently stored.
+                      files are processed in memory and not permanently stored.
                     </p>
                   </div>
                 </aside>
@@ -259,13 +259,10 @@ export default function App() {
         )}
       </div>
 
-      <footer className="border-t border-stone-rule py-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-ink-subtle sm:flex-row sm:px-6 lg:px-8">
-          <span className="font-serif text-sm text-ink">BriefReady</span>
-          <span>
-            Editorial requirements workspace · Always verify AI-generated briefs before
-            quoting.
-          </span>
+      <footer className="border-t border-olive-line/30 py-5">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-olive-muted sm:flex-row sm:px-6 lg:px-8">
+          <span className="font-semibold text-cream">briefready.</span>
+          <span>Always review AI-generated briefs before quoting or committing scope.</span>
         </div>
       </footer>
     </div>

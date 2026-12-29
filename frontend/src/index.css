@@ -3,79 +3,78 @@
 @tailwind utilities;
 
 :root {
-  --color-ink: #202820;
-  --color-ink-muted: #525b52;
-  --color-forest: #385b45;
-  --color-forest-hover: #2d4b38;
-  --color-lime: #d9e5a0;
-  --color-terracotta: #c66b49;
-  --color-stone: #eae5d9;
-  --color-paper: #f4f0e8;
-  --color-rule: #cfc8b8;
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  --olive-canvas: #2f3e0a;
+  --olive-panel: #3d4f15;
+  --olive-card: #4e6221;
+  --olive-row: #5a7029;
+  --leaf: #8cb83f;
+  --cream: #faf8ee;
+  --butter: #fbf0c9;
+  --ink-dark: #1f2a06;
 }
 
 @layer base {
   html {
     font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    color: var(--color-ink);
-    background-color: var(--color-stone);
-    color-scheme: light;
+    background-color: var(--olive-canvas);
+    color: var(--cream);
+    color-scheme: dark;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: var(--color-stone);
-    color: var(--color-ink);
+    background-color: var(--olive-canvas);
+    color: var(--cream);
     min-height: 100vh;
     overflow-x: hidden;
   }
 
-  /* Subtle editorial scrollbars */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--color-stone);
+    background: #243007;
   }
   ::-webkit-scrollbar-thumb {
-    background: #c1b9a6;
-    border-radius: 2px;
+    background: #5a7029;
+    border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #9f9783;
+    background: #8cb83f;
   }
 }
 
 @layer components {
-  .editorial-panel {
-    @apply border border-stone-rule bg-stone-paper;
-    border-radius: var(--radius-md);
+  .olive-surface {
+    @apply rounded-3xl bg-olive-panel border border-olive-line/35;
   }
 
-  .editorial-label {
-    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle;
+  .olive-card {
+    @apply rounded-3xl bg-olive-card border border-olive-line/40;
   }
 
-  .input-field {
-    @apply w-full border border-stone-rule bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-ink placeholder-ink-subtle/70 transition-colors focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest/30;
-    border-radius: var(--radius-sm);
+  .cream-pill {
+    @apply rounded-full bg-cream text-olive-ink font-medium transition-colors hover:bg-white;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 border border-forest bg-forest px-5 py-2.5 text-sm font-medium text-[#F6F3EC] transition-colors hover:border-forest-hover hover:bg-forest-hover focus:outline-none focus:ring-2 focus:ring-forest/40 focus:ring-offset-2 focus:ring-offset-stone-warm disabled:cursor-not-allowed disabled:opacity-50;
-    border-radius: var(--radius-sm);
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-leaf px-5 py-2.5 text-sm font-semibold text-olive-ink transition-colors hover:bg-leaf-bright focus:outline-none focus:ring-2 focus:ring-cream/60 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 border border-stone-rule bg-stone-paper px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 hover:bg-[#FBF9F4] focus:outline-none focus:ring-2 focus:ring-forest/25 disabled:cursor-not-allowed disabled:opacity-50;
-    border-radius: var(--radius-sm);
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-olive-line/70 bg-olive-panel px-4 py-2 text-sm font-medium text-cream transition-colors hover:bg-olive-row focus:outline-none focus:ring-2 focus:ring-leaf/50 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-stone-deep/60 hover:text-ink focus:outline-none focus:ring-1 focus:ring-forest/30 disabled:cursor-not-allowed disabled:opacity-45;
-    border-radius: var(--radius-sm);
+  .btn-light {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-cream-border bg-cream px-4 py-2 text-sm font-medium text-olive-ink transition-colors hover:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/60 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-dashed {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-dashed border-olive-muted/55 bg-transparent px-4 py-2.5 text-sm font-medium text-cream/90 transition-colors hover:border-leaf hover:bg-olive-row/40 hover:text-white;
+  }
+
+  .input-field {
+    @apply w-full rounded-2xl border border-olive-line/60 bg-olive-deep/65 px-4 py-3 text-sm text-cream placeholder-olive-muted/65 transition-colors focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/30;
   }
 }

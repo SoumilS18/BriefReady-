@@ -145,53 +145,49 @@ export default function InputPanel({
     }
   };
 
-  const canSubmit = !isLoading;
-
   return (
-    <section className="editorial-panel">
-      {/* Method Tabs */}
-      <div className="border-b border-stone-rule bg-[#FBF9F4] px-4 sm:px-6">
-        <div
-          className="flex gap-1 overflow-x-auto"
-          role="tablist"
-          aria-label="Input methods"
-        >
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const active = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                disabled={isLoading}
-                onClick={() => switchTab(id)}
-                className={`relative flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-3.5 text-sm font-medium transition-colors focus:outline-none ${
-                  active
-                    ? 'border-forest text-forest'
-                    : 'border-transparent text-ink-muted hover:text-ink'
-                }`}
-              >
-                <Icon className="h-4 w-4" strokeWidth={1.75} />
-                {label}
-              </button>
-            );
-          })}
-        </div>
+    <section className="olive-surface p-4 sm:p-6">
+      {/* Cream Pill Method Switcher */}
+      <div
+        className="mb-5 flex flex-wrap gap-2 rounded-full bg-olive-deep/65 p-1.5"
+        role="tablist"
+        aria-label="Input methods"
+      >
+        {TABS.map(({ id, label, icon: Icon }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              disabled={isLoading}
+              onClick={() => switchTab(id)}
+              className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium transition-colors focus:outline-none sm:text-sm ${
+                active
+                  ? 'bg-cream text-olive-ink shadow-sm'
+                  : 'text-olive-muted hover:text-cream'
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {activeTab === 'text' && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <label
                 htmlFor="client-request-text"
-                className="text-sm font-medium text-ink"
+                className="text-sm font-medium text-cream"
               >
-                Client message, email, or rough notes
+                Client message, email, or notes
               </label>
-              <span className="text-xs text-ink-subtle">
+              <span className="text-xs text-olive-muted">
                 {text.length.toLocaleString()} chars
               </span>
             </div>
@@ -220,14 +216,14 @@ export default function InputPanel({
 
         {(activeTab === 'image' || activeTab === 'document') && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-sm font-medium text-ink">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <span className="text-sm font-medium text-cream">
                 {activeTab === 'image'
                   ? 'Upload screenshot, email capture, or handwritten note'
                   : 'Upload client requirements document'}
               </span>
-              <span className="editorial-label text-[10px]">
-                {activeTab === 'image' ? 'PNG · JPG · WEBP' : 'PDF · DOCX'} · Max{' '}
+              <span className="rounded-full bg-olive-card px-2.5 py-0.5 text-[11px] text-olive-muted">
+                {activeTab === 'image' ? 'PNG, JPG, WEBP' : 'PDF, DOCX'} · Max{' '}
                 {maxUploadSizeMb} MB
               </span>
             </div>
@@ -240,10 +236,10 @@ export default function InputPanel({
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               onClick={() => !isLoading && fileInputRef.current?.click()}
-              className={`flex cursor-pointer flex-col items-center justify-center border border-dashed px-6 py-12 text-center transition-colors ${
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed px-6 py-12 text-center transition-colors ${
                 isDragging
-                  ? 'border-forest bg-forest-soft'
-                  : 'border-stone-rule bg-[#FBF9F4] hover:border-forest/60'
+                  ? 'border-leaf bg-leaf/15'
+                  : 'border-olive-muted/55 bg-olive-deep/45 hover:border-leaf hover:bg-olive-deep/65'
               } ${isLoading ? 'pointer-events-none opacity-60' : ''}`}
             >
               <input
@@ -253,13 +249,13 @@ export default function InputPanel({
                 accept={activeTab === 'image' ? IMAGE_ACCEPT : DOC_ACCEPT}
                 onChange={(e) => validateAndSelectFile(e.target.files?.[0], activeTab)}
               />
-              <div className="mb-3 flex h-10 w-10 items-center justify-center border border-stone-rule bg-stone-paper text-forest">
-                <Upload className="h-4.5 w-4.5" strokeWidth={1.75} />
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-olive-card text-leaf">
+                <Upload className="h-5 w-5" />
               </div>
-              <p className="text-sm font-medium text-ink">
-                Click to select a file or drag and drop here
+              <p className="text-sm font-medium text-cream">
+                Click to choose a file or drag and drop
               </p>
-              <p className="mt-1 text-xs text-ink-subtle">
+              <p className="mt-1 text-xs text-olive-muted">
                 {activeTab === 'image'
                   ? 'Readable text is extracted via vision AI before analysis.'
                   : 'Paragraphs, tables, and page order are extracted before analysis.'}
@@ -267,9 +263,9 @@ export default function InputPanel({
             </div>
 
             {selectedFile && (
-              <div className="border border-stone-rule bg-[#FBF9F4] p-4">
+              <div className="rounded-2xl bg-cream-paper p-4 text-olive-ink">
                 {activeTab === 'image' && imagePreviewUrl && (
-                  <div className="mb-3 overflow-hidden border border-stone-rule bg-stone-warm/60">
+                  <div className="mb-3 overflow-hidden rounded-xl border border-cream-border bg-cream">
                     <img
                       src={imagePreviewUrl}
                       alt={`Preview of ${selectedFile.name}`}
@@ -279,12 +275,12 @@ export default function InputPanel({
                 )}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <FileCheck className="h-4 w-4 shrink-0 text-forest" />
+                    <FileCheck className="h-4 w-4 shrink-0 text-olive-canvas" />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">
+                      <p className="truncate text-sm font-semibold text-olive-ink">
                         {selectedFile.name}
                       </p>
-                      <p className="text-xs text-ink-subtle">
+                      <p className="text-xs text-olive-ink/60">
                         {formatBytes(selectedFile.size)}
                       </p>
                     </div>
@@ -297,9 +293,9 @@ export default function InputPanel({
                         e.stopPropagation();
                         fileInputRef.current?.click();
                       }}
-                      className="btn-secondary py-1 text-xs"
+                      className="rounded-full border border-cream-border bg-cream px-3 py-1 text-xs font-medium text-olive-ink transition-colors hover:bg-cream-butter"
                     >
-                      <RefreshCw className="h-3 w-3" />
+                      <RefreshCw className="mr-1 inline h-3 w-3" />
                       Replace
                     </button>
                     <button
@@ -311,7 +307,7 @@ export default function InputPanel({
                         setLocalError('');
                         if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
-                      className="btn-ghost p-1.5"
+                      className="rounded-full p-1.5 text-olive-ink/60 hover:bg-cream hover:text-olive-ink"
                       aria-label="Remove selected file"
                     >
                       <X className="h-4 w-4" />
@@ -324,8 +320,8 @@ export default function InputPanel({
         )}
 
         {isLoading && (
-          <div className="space-y-2 border-l-2 border-forest bg-forest-soft px-4 py-3">
-            <div className="flex items-center justify-between text-xs font-medium text-forest">
+          <div className="space-y-2 rounded-2xl bg-olive-card px-4 py-3">
+            <div className="flex items-center justify-between text-xs font-medium text-cream">
               <span>
                 {activeTab === 'image'
                   ? 'Reading image text and structuring brief...'
@@ -333,10 +329,10 @@ export default function InputPanel({
                     ? 'Extracting document text and structuring brief...'
                     : 'Analysing requirements and flagging gaps...'}
               </span>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-leaf" />
             </div>
-            <div className="h-1 w-full bg-stone-rule/60">
-              <div className="h-full w-2/3 animate-pulse bg-forest" />
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-olive-deep/60">
+              <div className="h-full w-2/3 animate-pulse rounded-full bg-leaf" />
             </div>
           </div>
         )}
@@ -344,16 +340,16 @@ export default function InputPanel({
         {displayError && (
           <div
             role="alert"
-            className="flex flex-wrap items-start justify-between gap-3 border-l-2 border-terracotta bg-terracotta-soft px-4 py-3 text-sm text-[#6E2D16]"
+            className="flex flex-wrap items-start justify-between gap-3 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn-ink"
           >
             <div className="flex min-w-0 flex-1 items-start gap-2.5">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
               <p className="leading-relaxed">{displayError}</p>
             </div>
             {!localError && error && !isLoading && (
               <button
                 type="submit"
-                className="inline-flex shrink-0 items-center gap-1.5 border border-terracotta/50 bg-[#FBF9F4] px-2.5 py-1 text-xs font-medium text-[#6E2D16] transition-colors hover:bg-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-olive-canvas px-3 py-1 text-xs font-medium text-cream hover:bg-olive-panel"
               >
                 <RotateCcw className="h-3 w-3" />
                 Retry
@@ -362,11 +358,11 @@ export default function InputPanel({
           </div>
         )}
 
-        <div className="flex flex-col-reverse items-stretch justify-between gap-3 border-t border-stone-rule pt-4 sm:flex-row sm:items-center">
-          <p className="text-xs text-ink-subtle">
-            Uncertain or missing details are explicitly flagged for review.
+        <div className="flex flex-col-reverse items-stretch justify-between gap-3 pt-1 sm:flex-row sm:items-center">
+          <p className="text-xs text-olive-muted">
+            Uncertain or missing details are flagged explicitly for review.
           </p>
-          <button type="submit" disabled={!canSubmit} className="btn-primary px-6 py-2.5">
+          <button type="submit" disabled={isLoading} className="btn-primary px-6 py-2.5">
             {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />

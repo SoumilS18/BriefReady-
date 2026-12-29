@@ -17,62 +17,10 @@ import DeliverablesChecklist from './DeliverablesChecklist';
 import { formatBriefAsMarkdown, formatSectionAsText } from '../utils/formatBrief';
 
 const PRIORITY_STYLES = {
-  high: 'border-terracotta/50 bg-terracotta-soft text-[#7C351C]',
-  medium: 'border-forest/35 bg-forest-soft text-forest',
-  low: 'border-stone-rule bg-stone-deep/60 text-ink-muted',
+  high: 'bg-warn-soft text-warn-ink',
+  medium: 'bg-cream-butter text-olive-ink',
+  low: 'bg-olive-card text-cream',
 };
-
-function SectionHeader({
-  dotClass,
-  title,
-  count,
-  onAdd,
-  addLabel,
-  onCopy,
-  isCopied,
-}) {
-  return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2.5">
-        {dotClass && <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} />}
-        <h3 className="editorial-label text-ink">{title}</h3>
-        {typeof count === 'number' && (
-          <span className="border border-stone-rule bg-stone-paper px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
-            {count}
-          </span>
-        )}
-      </div>
-      <div className="flex items-center gap-1">
-        {onCopy && (
-          <button
-            type="button"
-            onClick={onCopy}
-            className="btn-ghost"
-            aria-label={`Copy ${title}`}
-          >
-            {isCopied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-forest" />
-                Copied
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                Copy
-              </>
-            )}
-          </button>
-        )}
-        {onAdd && (
-          <button type="button" onClick={onAdd} className="btn-ghost">
-            <Plus className="h-3.5 w-3.5" />
-            {addLabel}
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export default function BriefOutput({
   brief,
@@ -126,276 +74,228 @@ export default function BriefOutput({
   };
 
   const sourceWarnings = brief.source_metadata?.extraction_warnings || [];
+  const doneCount = brief.deliverables.filter((d) => d.completed).length;
 
   return (
-    <div className="editorial-panel overflow-hidden">
-      {/* Top Action & Title Strip */}
-      <div className="border-b border-stone-rule bg-[#FBF9F4] p-5 sm:p-8">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="border border-stone-rule bg-stone-paper px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-forest">
-                Source: {brief.source_metadata?.source_type || 'text'}
-              </span>
-              {brief.source_metadata?.filename && (
-                <span className="max-w-xs truncate border border-stone-rule bg-stone-paper px-2 py-0.5 text-[11px] text-ink-muted">
-                  {brief.source_metadata.filename}
-                </span>
-              )}
-              {hasEdits ? (
-                <span className="border border-terracotta/40 bg-terracotta-soft px-2 py-0.5 text-[11px] font-medium text-[#7C351C]">
-                  Edited
-                </span>
-              ) : (
-                <span className="text-[11px] text-ink-subtle">
-                  Click any text below to edit
-                </span>
-              )}
-            </div>
-
-            <input
-              type="text"
-              value={brief.project_title}
-              onChange={(e) => updateField('project_title', e.target.value)}
-              aria-label="Project title"
-              className="w-full bg-transparent font-serif text-3xl tracking-tight text-ink focus:outline-none sm:text-4xl"
-            />
-            <textarea
-              rows={2}
-              value={brief.summary}
-              onChange={(e) => updateField('summary', e.target.value)}
-              aria-label="Project summary"
-              placeholder="Brief project summary..."
-              className="w-full resize-none bg-transparent text-sm leading-relaxed text-ink-muted focus:text-ink focus:outline-none"
-            />
+    <div className="space-y-6">
+      {/* Top Stats Summary Strip (Crevra-style metric container) */}
+      <div className="olive-surface flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6">
+        <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+          <div>
+            <p className="text-[11px] font-medium text-olive-muted">Confirmed</p>
+            <p className="text-2xl font-semibold text-cream">
+              {brief.confirmed_requirements.length}
+            </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">
-            <button
-              type="button"
-              disabled={isRegenerating}
-              onClick={() => copyText(formatBriefAsMarkdown(brief), 'full')}
-              className="btn-primary text-xs sm:text-sm"
-            >
-              {copiedKey === 'full' ? (
-                <>
-                  <Check className="h-4 w-4" />
-                  Brief Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4" />
-                  Copy Full Brief
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              disabled={isRegenerating}
-              onClick={onRegenerate}
-              className="btn-secondary text-xs sm:text-sm"
-              title={
-                canReprocessOriginalFile
-                  ? 'Re-process the original uploaded file'
-                  : brief.source_metadata?.source_type === 'image' ||
-                      brief.source_metadata?.source_type === 'document'
-                    ? 'Re-analyze previously extracted text (original file is not stored across refreshes)'
-                    : 'Re-run AI analysis on the original request'
-              }
-            >
-              {isRegenerating ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Regenerating...
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  Regenerate
-                </>
-              )}
-            </button>
-
-            {hasEdits && (
-              <button
-                type="button"
-                disabled={isRegenerating}
-                onClick={() => setConfirmAction('reset')}
-                className="btn-secondary text-xs sm:text-sm"
-                title="Discard manual edits and restore original AI output"
-              >
-                <Undo2 className="h-3.5 w-3.5" />
-                Reset Edits
-              </button>
-            )}
-
-            <button
-              type="button"
-              disabled={isRegenerating}
-              onClick={() => setConfirmAction('clear')}
-              className="btn-secondary text-xs text-[#7C351C] hover:border-terracotta hover:bg-terracotta-soft sm:text-sm"
-              title="Clear current brief and start over"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Clear
-            </button>
+          <div>
+            <p className="text-[11px] font-medium text-olive-muted">Unclear</p>
+            <p className="text-2xl font-semibold text-warn">
+              {brief.ambiguous_requirements.length}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-medium text-olive-muted">Missing</p>
+            <p className="text-2xl font-semibold text-cream-butter">
+              {brief.missing_information.length}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-medium text-olive-muted">Questions</p>
+            <p className="text-2xl font-semibold text-cream">
+              {brief.clarification_questions.length}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-medium text-olive-muted">Deliverables</p>
+            <p className="text-2xl font-semibold text-leaf">
+              {doneCount}/{brief.deliverables.length}
+            </p>
           </div>
         </div>
 
-        {/* Inline Confirmation Banner */}
-        {confirmAction && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-terracotta bg-terracotta-soft px-4 py-3 text-sm text-[#6E2D16]">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-terracotta" />
-              <span>
-                {confirmAction === 'clear'
-                  ? 'Clear the current brief and return to the input screen?'
-                  : 'Discard all manual edits and restore the original AI output?'}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const action = confirmAction;
-                  setConfirmAction(null);
-                  if (action === 'clear') onClearBrief();
-                  if (action === 'reset') onResetEdits();
-                }}
-                className="bg-ink px-3 py-1.5 text-xs font-medium text-lime-soft transition-colors hover:bg-forest"
-              >
-                {confirmAction === 'clear' ? 'Yes, Clear Brief' : 'Yes, Reset Edits'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmAction(null)}
-                className="border border-stone-rule bg-[#FBF9F4] px-3 py-1.5 text-xs font-medium text-ink hover:border-ink/40"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Regenerate Notice */}
-        {regenerateNotice && (
-          <div className="mt-4 flex items-start gap-2 border-l-2 border-forest bg-forest-soft px-3.5 py-2.5 text-xs text-forest">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>{regenerateNotice}</span>
-          </div>
-        )}
-
-        {/* Error Banner */}
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start justify-between gap-3 border-l-2 border-terracotta bg-terracotta-soft px-4 py-3 text-sm text-[#6E2D16]"
+        {/* Action Pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={isRegenerating}
+            onClick={() => copyText(formatBriefAsMarkdown(brief), 'full')}
+            className="btn-primary text-xs sm:text-sm"
           >
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" />
-              <span>{error}</span>
-            </div>
+            {copiedKey === 'full' ? (
+              <>
+                <Check className="h-4 w-4" />
+                Brief Copied!
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                Copy Full Brief
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            disabled={isRegenerating}
+            onClick={onRegenerate}
+            className="btn-secondary text-xs sm:text-sm"
+            title={
+              canReprocessOriginalFile
+                ? 'Re-process the original uploaded file'
+                : brief.source_metadata?.source_type === 'image' ||
+                    brief.source_metadata?.source_type === 'document'
+                  ? 'Re-analyze previously extracted text (original file is not stored across refreshes)'
+                  : 'Re-run AI analysis on the original request'
+            }
+          >
+            {isRegenerating ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Regenerating...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-3.5 w-3.5" />
+                Regenerate
+              </>
+            )}
+          </button>
+
+          {hasEdits && (
             <button
               type="button"
-              onClick={onClearError}
-              className="btn-ghost p-1 text-[#6E2D16]"
-              aria-label="Dismiss error"
+              disabled={isRegenerating}
+              onClick={() => setConfirmAction('reset')}
+              className="btn-secondary text-xs sm:text-sm"
             >
-              <X className="h-4 w-4" />
+              <Undo2 className="h-3.5 w-3.5" />
+              Reset Edits
             </button>
-          </div>
-        )}
+          )}
 
-        {/* Warnings & AI Notes */}
-        {(sourceWarnings.length > 0 || brief.ai_notes?.length > 0) && (
-          <div className="mt-4 space-y-2 border-t border-stone-rule/70 pt-4">
-            {sourceWarnings.map((warning, idx) => (
-              <div
-                key={`warn-${idx}`}
-                className="flex items-start gap-2 border-l-2 border-terracotta bg-terracotta-soft/70 px-3 py-2 text-xs text-[#6E2D16]"
-              >
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" />
-                <span>{warning}</span>
-              </div>
-            ))}
-            {brief.ai_notes?.map((note, idx) => (
-              <div
-                key={`note-${idx}`}
-                className="flex items-start gap-2 text-xs text-ink-subtle"
-              >
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" />
-                <span>{note}</span>
-              </div>
-            ))}
-          </div>
-        )}
+          <button
+            type="button"
+            disabled={isRegenerating}
+            onClick={() => setConfirmAction('clear')}
+            className="btn-secondary text-xs hover:border-warn/60 hover:text-warn-soft sm:text-sm"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Clear
+          </button>
+        </div>
       </div>
 
-      {/* Main Editorial Split Layout */}
-      <div className="grid divide-y divide-stone-rule lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-        {/* Left Column: Original, Confirmed, Unclear, Missing */}
-        <div className="divide-y divide-stone-rule lg:col-span-7">
-          {/* 1. Original Request */}
-          <section className="p-5 sm:p-7">
-            <SectionHeader
-              title="Original Request"
-              onCopy={() => copyText(formatSectionAsText('original', brief), 'original')}
-              isCopied={copiedKey === 'original'}
-            />
-            <p className="mb-2.5 text-xs text-ink-subtle">
-              Read-only source preserved verbatim.
-            </p>
-            <div className="max-h-56 overflow-y-auto whitespace-pre-wrap border-l-2 border-stone-rule bg-[#FBF9F4] py-3 pl-4 pr-3 text-sm leading-relaxed text-ink-muted">
-              {brief.original_request}
-            </div>
-          </section>
+      {/* Inline Confirmation Banner */}
+      {confirmAction && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warn-soft px-5 py-3.5 text-sm text-warn-ink">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-warn" />
+            <span>
+              {confirmAction === 'clear'
+                ? 'Clear the current brief and return to the input screen?'
+                : 'Discard all manual edits and restore the original AI output?'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const action = confirmAction;
+                setConfirmAction(null);
+                if (action === 'clear') onClearBrief();
+                if (action === 'reset') onResetEdits();
+              }}
+              className="rounded-full bg-olive-canvas px-4 py-1.5 text-xs font-semibold text-cream hover:bg-olive-panel"
+            >
+              {confirmAction === 'clear' ? 'Yes, Clear Brief' : 'Yes, Reset Edits'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmAction(null)}
+              className="rounded-full border border-warn/40 bg-white px-4 py-1.5 text-xs font-medium text-olive-ink hover:bg-cream"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
-          {/* 2. Confirmed Requirements */}
-          <section className="p-5 sm:p-7">
-            <SectionHeader
-              dotClass="bg-lime-soft ring-1 ring-ink/30"
-              title="Confirmed Requirements"
-              count={brief.confirmed_requirements.length}
-              onCopy={() => copyText(formatSectionAsText('confirmed', brief), 'confirmed')}
-              isCopied={copiedKey === 'confirmed'}
-              addLabel="Add"
-              onAdd={() =>
-                updateField('confirmed_requirements', [
-                  ...brief.confirmed_requirements,
-                  {
-                    id: `req-${Date.now()}`,
-                    text: '',
-                    category: 'Scope',
-                    source_quote: '',
-                  },
-                ])
-              }
-            />
+      {regenerateNotice && (
+        <div className="flex items-start gap-2 rounded-2xl bg-olive-card px-4 py-3 text-xs text-cream">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-leaf" />
+          <span>{regenerateNotice}</span>
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start justify-between gap-3 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn-ink"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClearError}
+            className="rounded-full p-1 hover:bg-white/60"
+            aria-label="Dismiss error"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Main Split Layout echoing the Crevra reference */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        {/* LEFT OLIVE COLUMN: Confirmed, Unclear, Missing */}
+        <div className="space-y-5 lg:col-span-5">
+          {/* Confirmed Requirements Card */}
+          <section className="olive-card p-5">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-cream">
+                  Confirmed Requirements
+                </h3>
+                <span className="rounded-full bg-leaf px-2 py-0.5 text-[11px] font-semibold text-olive-ink">
+                  {brief.confirmed_requirements.length}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyText(formatSectionAsText('confirmed', brief), 'confirmed')}
+                className="rounded-full bg-olive-row px-2.5 py-1 text-[11px] font-medium text-cream/90 hover:bg-leaf hover:text-olive-ink"
+              >
+                {copiedKey === 'confirmed' ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+
             {brief.confirmed_requirements.length === 0 ? (
-              <p className="text-sm text-ink-subtle">
-                No requirements were stated clearly enough to mark as confirmed.
+              <p className="text-xs text-olive-muted">
+                No confirmed requirements extracted yet.
               </p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {brief.confirmed_requirements.map((item) => (
                   <li
                     key={item.id}
-                    className="border-l-2 border-lime-soft bg-[#FBF9F4] py-2.5 pl-3.5 pr-2.5"
+                    className="relative rounded-2xl bg-olive-row/75 p-3.5 pl-4"
                   >
-                    <div className="flex items-start gap-2.5">
-                      <input
-                        type="text"
-                        value={item.category}
-                        onChange={(e) =>
-                          updateListItem('confirmed_requirements', item.id, {
-                            category: e.target.value,
-                          })
-                        }
-                        className="w-20 shrink-0 border border-ink/20 bg-lime-muted/60 px-1.5 py-0.5 text-center text-[10px] font-semibold uppercase tracking-wider text-ink focus:outline-none"
-                        aria-label="Requirement category"
-                      />
+                    <span className="absolute bottom-3 left-0 top-3 w-1 rounded-r-full bg-leaf" />
+                    <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1 space-y-1">
+                        <input
+                          type="text"
+                          value={item.category}
+                          onChange={(e) =>
+                            updateListItem('confirmed_requirements', item.id, {
+                              category: e.target.value,
+                            })
+                          }
+                          aria-label="Requirement category"
+                          className="w-24 rounded-full bg-leaf px-2 py-0.5 text-center text-[10px] font-semibold text-olive-ink focus:outline-none"
+                        />
                         <input
                           type="text"
                           value={item.text}
@@ -405,10 +305,10 @@ export default function BriefOutput({
                             })
                           }
                           placeholder="Confirmed requirement..."
-                          className="w-full bg-transparent text-sm text-ink focus:outline-none"
+                          className="w-full bg-transparent text-sm text-cream focus:outline-none"
                         />
                         {item.source_quote && (
-                          <p className="text-xs italic text-ink-subtle">
+                          <p className="text-[11px] italic text-olive-muted">
                             &ldquo;{item.source_quote}&rdquo;
                           </p>
                         )}
@@ -416,7 +316,7 @@ export default function BriefOutput({
                       <button
                         type="button"
                         onClick={() => removeListItem('confirmed_requirements', item.id)}
-                        className="btn-ghost p-1 text-ink-subtle hover:text-terracotta"
+                        className="rounded-full p-1 text-olive-muted/70 hover:bg-olive-deep/50 hover:text-warn"
                         aria-label="Remove requirement"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -426,58 +326,59 @@ export default function BriefOutput({
                 ))}
               </ul>
             )}
-          </section>
 
-          {/* 3. Unclear Requirements */}
-          <section className="p-5 sm:p-7">
-            <SectionHeader
-              dotClass="bg-terracotta"
-              title="Unclear Requirements"
-              count={brief.ambiguous_requirements.length}
-              onCopy={() => copyText(formatSectionAsText('unclear', brief), 'unclear')}
-              isCopied={copiedKey === 'unclear'}
-              addLabel="Add"
-              onAdd={() =>
-                updateField('ambiguous_requirements', [
-                  ...brief.ambiguous_requirements,
-                  {
-                    id: `amb-${Date.now()}`,
-                    text: '',
-                    reason: '',
-                    needs_human_review: true,
-                  },
+            <button
+              type="button"
+              onClick={() =>
+                updateField('confirmed_requirements', [
+                  ...brief.confirmed_requirements,
+                  { id: `req-${Date.now()}`, text: '', category: 'Scope', source_quote: '' },
                 ])
               }
-            />
+              className="btn-dashed mt-4 w-full"
+            >
+              <Plus className="h-4 w-4" />
+              Add Requirement
+            </button>
+          </section>
+
+          {/* Unclear Requirements Card */}
+          <section className="olive-surface p-5">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-cream">Unclear Requirements</h3>
+                <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn-ink">
+                  {brief.ambiguous_requirements.length}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyText(formatSectionAsText('unclear', brief), 'unclear')}
+                className="rounded-full bg-olive-card px-2.5 py-1 text-[11px] font-medium text-cream/90 hover:bg-olive-row"
+              >
+                {copiedKey === 'unclear' ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+
             {brief.ambiguous_requirements.length === 0 ? (
-              <p className="text-sm text-ink-subtle">No ambiguous statements detected.</p>
+              <p className="text-xs text-olive-muted">No ambiguous statements detected.</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {brief.ambiguous_requirements.map((item) => (
-                  <li
-                    key={item.id}
-                    className="border-l-2 border-terracotta bg-terracotta-soft/50 py-2.5 pl-3.5 pr-2.5"
-                  >
-                    <div className="flex items-start gap-2.5">
+                  <li key={item.id} className="rounded-2xl bg-olive-card/70 p-3.5">
+                    <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <input
-                            type="text"
-                            value={item.text}
-                            onChange={(e) =>
-                              updateListItem('ambiguous_requirements', item.id, {
-                                text: e.target.value,
-                              })
-                            }
-                            placeholder="Ambiguous statement..."
-                            className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink focus:outline-none"
-                          />
-                          {item.needs_human_review && (
-                            <span className="border border-terracotta/40 bg-[#FBF9F4] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#7C351C]">
-                              Needs review
-                            </span>
-                          )}
-                        </div>
+                        <input
+                          type="text"
+                          value={item.text}
+                          onChange={(e) =>
+                            updateListItem('ambiguous_requirements', item.id, {
+                              text: e.target.value,
+                            })
+                          }
+                          placeholder="Ambiguous statement..."
+                          className="w-full bg-transparent text-sm font-medium text-cream focus:outline-none"
+                        />
                         <input
                           type="text"
                           value={item.reason}
@@ -487,13 +388,13 @@ export default function BriefOutput({
                             })
                           }
                           placeholder="Why this needs clarification..."
-                          className="w-full bg-transparent text-xs text-[#6E2D16] focus:outline-none"
+                          className="w-full bg-transparent text-xs text-olive-muted focus:text-cream focus:outline-none"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={() => removeListItem('ambiguous_requirements', item.id)}
-                        className="btn-ghost p-1 text-ink-subtle hover:text-terracotta"
+                        className="rounded-full p-1 text-olive-muted/70 hover:bg-olive-deep/50 hover:text-warn"
                         aria-label="Remove ambiguous item"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -503,36 +404,47 @@ export default function BriefOutput({
                 ))}
               </ul>
             )}
-          </section>
 
-          {/* 4. Missing Information */}
-          <section className="p-5 sm:p-7">
-            <SectionHeader
-              dotClass="bg-forest"
-              title="Missing Information"
-              count={brief.missing_information.length}
-              onCopy={() => copyText(formatSectionAsText('missing', brief), 'missing')}
-              isCopied={copiedKey === 'missing'}
-              addLabel="Add"
-              onAdd={() =>
-                updateField('missing_information', [
-                  ...brief.missing_information,
-                  {
-                    id: `miss-${Date.now()}`,
-                    item: '',
-                    why_it_matters: '',
-                    priority: 'medium',
-                  },
+            <button
+              type="button"
+              onClick={() =>
+                updateField('ambiguous_requirements', [
+                  ...brief.ambiguous_requirements,
+                  { id: `amb-${Date.now()}`, text: '', reason: '', needs_human_review: true },
                 ])
               }
-            />
+              className="btn-dashed mt-4 w-full"
+            >
+              <Plus className="h-4 w-4" />
+              Add Unclear Item
+            </button>
+          </section>
+
+          {/* Missing Information Card */}
+          <section className="olive-surface p-5">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-cream">Missing Information</h3>
+                <span className="rounded-full bg-cream-butter px-2 py-0.5 text-[11px] font-semibold text-olive-ink">
+                  {brief.missing_information.length}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyText(formatSectionAsText('missing', brief), 'missing')}
+                className="rounded-full bg-olive-card px-2.5 py-1 text-[11px] font-medium text-cream/90 hover:bg-olive-row"
+              >
+                {copiedKey === 'missing' ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+
             {brief.missing_information.length === 0 ? (
-              <p className="text-sm text-ink-subtle">No missing information identified.</p>
+              <p className="text-xs text-olive-muted">No missing information identified.</p>
             ) : (
-              <ul className="divide-y divide-stone-rule/80 border-y border-stone-rule">
+              <ul className="space-y-2.5">
                 {brief.missing_information.map((item) => (
-                  <li key={item.id} className="py-3">
-                    <div className="flex items-start gap-3">
+                  <li key={item.id} className="rounded-2xl bg-olive-card/65 p-3.5">
+                    <div className="flex items-start gap-2.5">
                       <select
                         value={item.priority}
                         onChange={(e) =>
@@ -540,10 +452,10 @@ export default function BriefOutput({
                             priority: e.target.value,
                           })
                         }
-                        className={`shrink-0 border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider focus:outline-none ${
+                        aria-label="Priority level"
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize focus:outline-none ${
                           PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.medium
                         }`}
-                        aria-label="Priority level"
                       >
                         <option value="high">high</option>
                         <option value="medium">medium</option>
@@ -559,7 +471,7 @@ export default function BriefOutput({
                             })
                           }
                           placeholder="Missing detail or decision..."
-                          className="w-full bg-transparent text-sm font-medium text-ink focus:outline-none"
+                          className="w-full bg-transparent text-sm font-medium text-cream focus:outline-none"
                         />
                         <input
                           type="text"
@@ -569,14 +481,14 @@ export default function BriefOutput({
                               why_it_matters: e.target.value,
                             })
                           }
-                          placeholder="Why this matters for scope or delivery..."
-                          className="w-full bg-transparent text-xs text-ink-muted focus:text-ink focus:outline-none"
+                          placeholder="Impact on scope or delivery..."
+                          className="w-full bg-transparent text-xs text-olive-muted focus:text-cream focus:outline-none"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={() => removeListItem('missing_information', item.id)}
-                        className="btn-ghost p-1 text-ink-subtle hover:text-terracotta"
+                        className="rounded-full p-1 text-olive-muted/70 hover:bg-olive-deep/50 hover:text-warn"
                         aria-label="Remove missing item"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -586,79 +498,191 @@ export default function BriefOutput({
                 ))}
               </ul>
             )}
+
+            <button
+              type="button"
+              onClick={() =>
+                updateField('missing_information', [
+                  ...brief.missing_information,
+                  { id: `miss-${Date.now()}`, item: '', why_it_matters: '', priority: 'medium' },
+                ])
+              }
+              className="btn-dashed mt-4 w-full"
+            >
+              <Plus className="h-4 w-4" />
+              Add Missing Detail
+            </button>
           </section>
         </div>
 
-        {/* Right Column: Clarification Questions & Deliverables Checklist */}
-        <div className="divide-y divide-stone-rule bg-stone-paper/70 lg:col-span-5">
-          {/* 5. Clarification Questions */}
-          <section className="p-5 sm:p-7">
-            <SectionHeader
-              title="Clarification Questions"
-              count={brief.clarification_questions.length}
-              onCopy={() => copyText(formatSectionAsText('questions', brief), 'questions')}
-              isCopied={copiedKey === 'questions'}
-              addLabel="Add"
-              onAdd={() =>
-                updateField('clarification_questions', [
-                  ...brief.clarification_questions,
-                  { id: `q-${Date.now()}`, question: '', context: '', priority: 'medium' },
-                ])
-              }
-            />
-            {brief.clarification_questions.length === 0 ? (
-              <p className="text-sm text-ink-subtle">
-                No clarification questions generated.
-              </p>
-            ) : (
-              <ol className="divide-y divide-stone-rule/80 border-y border-stone-rule">
-                {brief.clarification_questions.map((item, idx) => (
-                  <li key={item.id} className="py-3.5">
-                    <div className="flex items-start gap-3">
-                      <span className="font-serif text-base leading-5 text-forest">
-                        {idx + 1}.
-                      </span>
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <input
-                          type="text"
-                          value={item.question}
-                          onChange={(e) =>
-                            updateListItem('clarification_questions', item.id, {
-                              question: e.target.value,
-                            })
-                          }
-                          placeholder="Question to ask the client..."
-                          className="w-full bg-transparent text-sm leading-snug text-ink focus:outline-none"
-                        />
-                        <input
-                          type="text"
-                          value={item.context}
-                          onChange={(e) =>
-                            updateListItem('clarification_questions', item.id, {
-                              context: e.target.value,
-                            })
-                          }
-                          placeholder="Context (optional)"
-                          className="w-full bg-transparent text-xs text-ink-subtle focus:text-ink focus:outline-none"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeListItem('clarification_questions', item.id)}
-                        className="btn-ghost p-1 text-ink-subtle hover:text-terracotta"
-                        aria-label="Remove question"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
+        {/* RIGHT SIGNATURE WHITE PAPER SHEET + STACKED OLIVE DELIVERABLES DRAWER */}
+        <div className="relative lg:col-span-7">
+          {/* Signature leaf-green side tab peeking behind white sheet */}
+          <div className="pointer-events-none absolute -left-2 bottom-40 top-12 hidden w-4 rounded-l-2xl bg-leaf lg:block" />
 
-          {/* 6. Deliverables Checklist */}
-          <div className="p-5 sm:p-7">
+          <div className="overflow-hidden rounded-3xl shadow-2xl shadow-black/25">
+            {/* White Document Sheet */}
+            <div className="bg-cream-paper p-6 text-olive-ink sm:p-8">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full bg-leaf px-2.5 py-0.5 font-semibold capitalize text-olive-ink">
+                      Source: {brief.source_metadata?.source_type || 'text'}
+                    </span>
+                    {brief.source_metadata?.filename && (
+                      <span className="max-w-xs truncate rounded-full bg-cream px-2.5 py-0.5 text-olive-ink/75">
+                        {brief.source_metadata.filename}
+                      </span>
+                    )}
+                    {hasEdits && (
+                      <span className="rounded-full bg-warn-soft px-2.5 py-0.5 font-semibold text-warn-ink">
+                        Edited
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={brief.project_title}
+                    onChange={(e) => updateField('project_title', e.target.value)}
+                    aria-label="Project title"
+                    className="w-full bg-transparent text-2xl font-semibold tracking-tight text-olive-ink focus:outline-none sm:text-3xl"
+                  />
+                  <textarea
+                    rows={2}
+                    value={brief.summary}
+                    onChange={(e) => updateField('summary', e.target.value)}
+                    aria-label="Project summary"
+                    placeholder="Brief project summary..."
+                    className="w-full resize-none bg-transparent text-sm leading-relaxed text-olive-ink/75 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Butter-Cream Original Client Request Box (Read-Only) */}
+              <div className="mt-5 rounded-2xl bg-cream-butter p-4 sm:p-5">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold text-olive-ink">
+                    Original Client Request (Read-only)
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => copyText(formatSectionAsText('original', brief), 'original')}
+                    className="rounded-full bg-cream-paper/80 px-2.5 py-0.5 text-[11px] font-medium text-olive-ink hover:bg-white"
+                  >
+                    {copiedKey === 'original' ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+                <div className="max-h-48 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-olive-ink/85 sm:text-sm">
+                  {brief.original_request}
+                </div>
+              </div>
+
+              {/* Source Warnings & AI Notes inside white sheet */}
+              {(sourceWarnings.length > 0 || brief.ai_notes?.length > 0) && (
+                <div className="mt-4 space-y-2">
+                  {sourceWarnings.map((warning, idx) => (
+                    <div
+                      key={`warn-${idx}`}
+                      className="flex items-start gap-2 rounded-xl bg-warn-soft px-3.5 py-2 text-xs text-warn-ink"
+                    >
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" />
+                      <span>{warning}</span>
+                    </div>
+                  ))}
+                  {brief.ai_notes?.map((note, idx) => (
+                    <p key={`note-${idx}`} className="flex items-start gap-1.5 text-[11px] text-olive-ink/60">
+                      <Info className="mt-0.5 h-3 w-3 shrink-0" />
+                      <span>{note}</span>
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {/* Clarification Questions inside White Sheet */}
+              <div className="mt-6 border-t border-cream-border pt-6">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-olive-ink">
+                    Clarification Questions ({brief.clarification_questions.length})
+                  </h3>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyText(formatSectionAsText('questions', brief), 'questions')
+                      }
+                      className="rounded-full border border-cream-border bg-cream px-3 py-1 text-xs font-medium text-olive-ink hover:bg-cream-butter"
+                    >
+                      {copiedKey === 'questions' ? 'Copied' : 'Copy Questions'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateField('clarification_questions', [
+                          ...brief.clarification_questions,
+                          { id: `q-${Date.now()}`, question: '', context: '', priority: 'medium' },
+                        ])
+                      }
+                      className="rounded-full border border-cream-border bg-cream px-2.5 py-1 text-xs font-medium text-olive-ink hover:bg-leaf"
+                    >
+                      <Plus className="inline h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {brief.clarification_questions.length === 0 ? (
+                  <p className="text-xs text-olive-ink/55">
+                    No clarification questions generated.
+                  </p>
+                ) : (
+                  <ol className="space-y-2.5">
+                    {brief.clarification_questions.map((item, idx) => (
+                      <li
+                        key={item.id}
+                        className="flex items-start gap-3 rounded-xl bg-cream px-3.5 py-2.5"
+                      >
+                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-olive-canvas text-[11px] font-semibold text-cream">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <input
+                            type="text"
+                            value={item.question}
+                            onChange={(e) =>
+                              updateListItem('clarification_questions', item.id, {
+                                question: e.target.value,
+                              })
+                            }
+                            placeholder="Question to ask the client..."
+                            className="w-full bg-transparent text-sm text-olive-ink focus:outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={item.context}
+                            onChange={(e) =>
+                              updateListItem('clarification_questions', item.id, {
+                                context: e.target.value,
+                              })
+                            }
+                            placeholder="Context (optional)"
+                            className="w-full bg-transparent text-xs text-olive-ink/55 focus:text-olive-ink focus:outline-none"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeListItem('clarification_questions', item.id)}
+                          className="rounded-full p-1 text-olive-ink/45 hover:bg-warn-soft hover:text-warn-ink"
+                          aria-label="Remove question"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </div>
+
+            {/* Stacked Olive Deliverables Drawer */}
             <DeliverablesChecklist
               deliverables={brief.deliverables}
               onChange={(next) => updateField('deliverables', next)}

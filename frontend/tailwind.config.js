@@ -5,33 +5,34 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"DM Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        serif: ['"DM Serif Display"', 'Georgia', 'Cambria', 'serif'],
+        mono: ['"Space Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        ink: {
-          DEFAULT: '#202820',
-          muted: '#525B52',
-          subtle: '#687167',
+        olive: {
+          canvas: '#2F3E0A',
+          deep: '#243007',
+          panel: '#3D4F15',
+          card: '#4E6221',
+          row: '#5A7029',
+          line: '#6D8538',
+          muted: '#B9C495',
+          ink: '#1F2A06',
         },
-        forest: {
-          DEFAULT: '#385B45',
-          hover: '#2D4B38',
-          soft: '#E3EAE2',
+        leaf: {
+          DEFAULT: '#8CB83F',
+          bright: '#9EC952',
+          soft: '#DDEBB8',
         },
-        lime: {
-          soft: '#D9E5A0',
-          muted: '#E8EFC4',
+        cream: {
+          DEFAULT: '#FAF8EE',
+          paper: '#FFFFFF',
+          butter: '#FBF0C9',
+          border: '#E5DEC4',
         },
-        terracotta: {
-          DEFAULT: '#C66B49',
-          hover: '#B05B3C',
-          soft: '#F3DFD7',
-        },
-        stone: {
-          warm: '#EAE5D9',
-          paper: '#F4F0E8',
-          rule: '#CFC8B8',
-          deep: '#DFD8C8',
+        warn: {
+          DEFAULT: '#D97B48',
+          soft: '#FBE8DC',
+          ink: '#703112',
         },
       },
     },

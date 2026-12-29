@@ -9,27 +9,25 @@ export const SAMPLE_PROMPTS = [
   },
   {
     label: 'SaaS Dashboard Email',
-    text: `Subject: Redesign + Analytics Portal\n\nHi team,\n\nWe're looking to revamp our internal client reporting dashboard. Right now our account managers pull numbers from spreadsheets. We want a fast web app where clients can log in, view monthly KPIs, and download PDF reports. Needs to feel clean like a studio publication. We already have a REST API for the data (will share docs later). Budget is flexible depending on timeline. Would love a first version to demo to investors soon.\n\nThanks,\nMaya`,
+    text: `Subject: Redesign + Analytics Portal\n\nHi team,\n\nWe're looking to revamp our internal client reporting dashboard. Right now our account managers pull numbers from spreadsheets. We want a fast web app where clients can log in, view monthly KPIs, and download PDF reports. Needs to feel clean and modern. We already have a REST API for the data (will share docs later). Budget is flexible depending on timeline. Would love a first version to demo to investors soon.\n\nThanks,\nMaya`,
   },
 ];
 
 export default function SamplePrompts({ onSelect, disabled }) {
   return (
-    <div className="space-y-2">
-      <p className="editorial-label text-[10px]">Sample requests</p>
-      <div className="flex flex-wrap gap-2">
-        {SAMPLE_PROMPTS.map((sample) => (
-          <button
-            key={sample.label}
-            type="button"
-            disabled={disabled}
-            onClick={() => onSelect(sample.text)}
-            className="border border-stone-rule bg-[#FBF9F4] px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-forest hover:text-forest disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {sample.label}
-          </button>
-        ))}
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs font-medium text-olive-muted">Try a sample:</span>
+      {SAMPLE_PROMPTS.map((sample) => (
+        <button
+          key={sample.label}
+          type="button"
+          disabled={disabled}
+          onClick={() => onSelect(sample.text)}
+          className="rounded-full border border-olive-line/60 bg-olive-card px-3 py-1 text-xs font-medium text-cream/90 transition-colors hover:border-leaf hover:bg-olive-row hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {sample.label}
+        </button>
+      ))}
     </div>
   );
 }
