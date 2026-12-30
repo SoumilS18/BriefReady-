@@ -41,6 +41,7 @@ export default function InputPanel({
   maxUploadSizeMb = 10,
   error,
   onClearError,
+  demoTrigger,
 }) {
   const [activeTab, setActiveTab] = useState('text');
   const [text, setText] = useState('');
@@ -49,6 +50,17 @@ export default function InputPanel({
   const [localError, setLocalError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (demoTrigger?.text) {
+      setActiveTab('text');
+      setText(demoTrigger.text);
+      setSelectedFile(null);
+      setLocalError('');
+      onClearError?.();
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }, [demoTrigger]);
 
   useEffect(() => {
     if (activeTab === 'image' && selectedFile) {

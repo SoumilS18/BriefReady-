@@ -1,3 +1,30 @@
+export const DEMO_CASE_TEXT = `Subject: New Website + Online Ordering for Brew & Crumb Studio
+
+Hi team,
+
+We're a specialty coffee roastery and artisanal bakery based in Bengaluru called Brew & Crumb Studio. Right now most of our orders come through Instagram DMs and WhatsApp, and it's getting impossible to keep track of them manually. We want to launch a fresh website before the peak festive/winter season.
+
+Here's what we definitely need:
+- Customers should be able to browse our menu by category (coffee beans, baked goods, gift hampers), choose sizes/grind options, and add items to a cart.
+- Online payment and coupon/discount code support so we can run launch promos.
+- A separate catering & corporate gifting inquiry form where companies can request bulk orders (minimum 25 boxes).
+- An admin panel where our staff can add new seasonal items, update prices and stock availability, and manage incoming orders.
+- Show our two café locations (Indiranagar and Koramangala) with opening hours and a Google Maps link.
+
+A few things we haven't fully figured out yet:
+- Maybe customers could also book tables online, or we could keep that for phase 2—not completely sure yet.
+- We'd love the site to look aesthetic, warm, and premium—similar to a boutique magazine—feel super fast, and work seamlessly on mobile since most of our audience visits from Instagram.
+- For delivery, we want local same-day delivery in Bengaluru, plus possibly pan-India shipping for roasted coffee beans, though we haven't decided how shipping charges should be calculated.
+- Let's keep the budget reasonable and not go overboard.
+
+We have some photos of our coffee and pastries already, though not the full product catalog. We'd like to get a first version up quickly so we can start testing with regular customers.
+
+Can you send over a clear scope and quote?
+
+Best,
+Rohan Kulkarni
+Founder, Brew & Crumb Studio`;
+
 export const SAMPLE_PROMPTS = [
   {
     label: 'Indian Clothing Store',
