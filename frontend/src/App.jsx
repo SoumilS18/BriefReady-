@@ -213,10 +213,15 @@ export default function App() {
 
                 {/* Demo Case + Olive Tips Card + Butter Cream Note */}
                 <aside className="space-y-4 lg:col-span-4">
-                  {/* Demo Case Loader */}
-                  <div className="olive-card p-5">
-                    <p className="text-sm font-semibold text-cream">Try a Demo Case</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-olive-muted">
+                  {/* Demo Case Loader (High-contrast cream card so it stands out immediately) */}
+                  <div className="rounded-3xl bg-cream-paper p-5 text-olive-ink shadow-lg shadow-black/20">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-olive-ink">Try a Demo Case</p>
+                      <span className="rounded-full bg-cream-butter px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-olive-ink">
+                        Quick Demo
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-olive-ink/75">
                       Load a realistic, incomplete client email with confirmed features,
                       vague wording, and missing decisions to see BriefReady in action.
                     </p>
@@ -227,7 +232,7 @@ export default function App() {
                         setDemoTrigger({ id: Date.now(), text: DEMO_CASE_TEXT });
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="btn-dashed mt-4 w-full text-xs font-semibold text-leaf hover:text-olive-ink hover:bg-leaf hover:border-leaf"
+                      className="btn-primary mt-4 w-full text-xs sm:text-sm"
                     >
                       Load Demo Case
                     </button>
