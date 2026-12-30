@@ -211,8 +211,28 @@ export default function App() {
                   />
                 </div>
 
-                {/* Olive Tips Card + Butter Cream Note + Demo Case */}
+                {/* Demo Case + Olive Tips Card + Butter Cream Note */}
                 <aside className="space-y-4 lg:col-span-4">
+                  {/* Demo Case Loader */}
+                  <div className="olive-card p-5">
+                    <p className="text-sm font-semibold text-cream">Try a Demo Case</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-olive-muted">
+                      Load a realistic, incomplete client email with confirmed features,
+                      vague wording, and missing decisions to see BriefReady in action.
+                    </p>
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => {
+                        setDemoTrigger({ id: Date.now(), text: DEMO_CASE_TEXT });
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="btn-dashed mt-4 w-full text-xs font-semibold text-leaf hover:text-olive-ink hover:bg-leaf hover:border-leaf"
+                    >
+                      Load Demo Case
+                    </button>
+                  </div>
+
                   <div className="olive-surface p-5">
                     <p className="text-sm font-semibold text-cream">What gets extracted</p>
                     <ul className="mt-4 space-y-3 text-xs text-olive-muted">
@@ -253,26 +273,6 @@ export default function App() {
                       BriefReady never invents features, budgets, or deadlines. Uploaded
                       files are processed in memory and not permanently stored.
                     </p>
-                  </div>
-
-                  {/* Demo Case Loader */}
-                  <div className="olive-card p-5">
-                    <p className="text-sm font-semibold text-cream">Try a Demo Case</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-olive-muted">
-                      Load a realistic, incomplete client email with confirmed features,
-                      vague wording, and missing decisions to see BriefReady in action.
-                    </p>
-                    <button
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => {
-                        setDemoTrigger({ id: Date.now(), text: DEMO_CASE_TEXT });
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="btn-dashed mt-4 w-full text-xs font-semibold text-leaf hover:text-olive-ink hover:bg-leaf hover:border-leaf"
-                    >
-                      Load Demo Case
-                    </button>
                   </div>
                 </aside>
               </div>
