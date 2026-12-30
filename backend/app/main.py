@@ -24,6 +24,16 @@ app.add_middleware(
 app.include_router(briefs_router)
 
 
+@app.get("/", tags=["health"])
+def root() -> dict[str, str]:
+    return {
+        "service": "BriefReady API",
+        "status": "running",
+        "health": "/api/health",
+        "docs": "/docs",
+    }
+
+
 @app.get("/api/health", response_model=HealthResponse, tags=["health"])
 def health_check() -> HealthResponse:
     current = get_settings()
