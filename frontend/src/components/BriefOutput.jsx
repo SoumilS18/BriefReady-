@@ -12,9 +12,11 @@ import {
   Undo2,
   X,
   AlertTriangle,
+  Download,
 } from 'lucide-react';
 import DeliverablesChecklist from './DeliverablesChecklist';
 import AutoTextarea from './AutoTextarea';
+import { downloadBriefDocx } from '../services/api';
 import { formatBriefAsMarkdown, formatSectionAsText } from '../utils/formatBrief';
 
 const PRIORITY_STYLES = {
@@ -38,6 +40,20 @@ export default function BriefOutput({
 }) {
   const [copiedKey, setCopiedKey] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null); // 'clear' | 'reset' | null
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
+
+  const handleDownloadDocx = async () => {
+    setIsDownloading(true);
+    setDownloadError('');
+    try {
+      await downloadBriefDocx(brief);
+    } catch (err) {
+      setDownloadError(err?.message || 'Could not download the Word document.');
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   const copyText = async (content, key) => {
     try {
@@ -118,13 +134,33 @@ export default function BriefOutput({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={isRegenerating || isDownloading}
+            onClick={handleDownloadDocx}
+            className="btn-primary text-xs sm:text-sm"
+            title="Download a formatted Microsoft Word (.docx) brief"
+          >
+            {isDownloading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Exporting...
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4" />
+                Download Brief (.docx)
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
             disabled={isRegenerating}
             onClick={() => copyText(formatBriefAsMarkdown(brief), 'full')}
-            className="btn-primary text-xs sm:text-sm"
+            className="btn-secondary text-xs sm:text-sm"
           >
             {copiedKey === 'full' ? (
               <>
-                <Check className="h-4 w-4" />
+                <Check className="h-4 w-4 text-leaf" />
                 Brief Copied!
               </>
             ) : (
@@ -228,18 +264,21 @@ export default function BriefOutput({
         </div>
       )}
 
-      {error && (
+      {(error || downloadError) && (
         <div
           role="alert"
           className="flex items-start justify-between gap-3 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn-ink"
         >
           <div className="flex items-start gap-2.5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
-            <span>{error}</span>
+            <span>{downloadError || error}</span>
           </div>
           <button
             type="button"
-            onClick={onClearError}
+            onClick={() => {
+              setDownloadError('');
+              onClearError();
+            }}
             className="rounded-full p-1 hover:bg-white/60"
             aria-label="Dismiss error"
           >

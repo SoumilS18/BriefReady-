@@ -62,3 +62,36 @@ export function analyzeDocument(file) {
     body: formData,
   });
 }
+
+export async function downloadBriefDocx(brief) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}/api/briefs/export-docx`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(brief),
+    });
+  } catch {
+    throw new Error(
+      'Unable to reach the BriefReady server to generate the Word document. Please try again.'
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(await parseErrorResponse(response));
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match?.[1] || 'project-brief.docx';
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}

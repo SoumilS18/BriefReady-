@@ -1,10 +1,13 @@
+from io import BytesIO
 from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 
 from app.config import get_settings
 from app.extractors.document_extractor import extract_from_document
 from app.extractors.image_extractor import extract_from_image
 from app.extractors.text_extractor import ExtractionError, extract_from_text
 from app.schemas import ProjectBrief, TextAnalyzeRequest
+from app.services.docx_exporter import build_brief_docx, make_safe_filename
 from app.services.llm_service import (
     AIConfigurationError,
     AIProcessingError,
@@ -60,4 +63,25 @@ async def analyze_document(file: UploadFile = File(...)) -> ProjectBrief:
             settings=settings,
             content_type=file.content_type,
         )
+    )
+
+
+@router.post("/export-docx")
+def export_brief_docx(brief: ProjectBrief) -> StreamingResponse:
+    """Generate and download a formatted Microsoft Word (.docx) copy of the brief."""
+    try:
+        docx_bytes = build_brief_docx(brief)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Could not generate the Word document. Please try again.",
+        ) from exc
+
+    filename = make_safe_filename(brief.project_title)
+    return StreamingResponse(
+        BytesIO(docx_bytes),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
     )
