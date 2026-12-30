@@ -14,6 +14,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import DeliverablesChecklist from './DeliverablesChecklist';
+import AutoTextarea from './AutoTextarea';
 import { formatBriefAsMarkdown, formatSectionAsText } from '../utils/formatBrief';
 
 const PRIORITY_STYLES = {
@@ -78,7 +79,7 @@ export default function BriefOutput({
 
   return (
     <div className="space-y-6">
-      {/* Top Stats Summary Strip (Crevra-style metric container) */}
+      {/* Top Stats Summary Strip */}
       <div className="olive-surface flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6">
         <div className="flex flex-wrap items-center gap-6 sm:gap-8">
           <div>
@@ -247,7 +248,7 @@ export default function BriefOutput({
         </div>
       )}
 
-      {/* Main Split Layout echoing the Crevra reference */}
+      {/* Main Split Layout */}
       <div className="grid items-start gap-6 lg:grid-cols-12">
         {/* LEFT OLIVE COLUMN: Confirmed, Unclear, Missing */}
         <div className="space-y-5 lg:col-span-5">
@@ -276,43 +277,25 @@ export default function BriefOutput({
                 No confirmed requirements extracted yet.
               </p>
             ) : (
-              <ul className="space-y-2.5">
+              <ul className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
                 {brief.confirmed_requirements.map((item) => (
                   <li
                     key={item.id}
                     className="relative rounded-2xl bg-olive-row/75 p-3.5 pl-4"
                   >
                     <span className="absolute bottom-3 left-0 top-3 w-1 rounded-r-full bg-leaf" />
-                    <div className="flex items-start gap-2">
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <input
-                          type="text"
-                          value={item.category}
-                          onChange={(e) =>
-                            updateListItem('confirmed_requirements', item.id, {
-                              category: e.target.value,
-                            })
-                          }
-                          aria-label="Requirement category"
-                          className="w-24 rounded-full bg-leaf px-2 py-0.5 text-center text-[10px] font-semibold text-olive-ink focus:outline-none"
-                        />
-                        <input
-                          type="text"
-                          value={item.text}
-                          onChange={(e) =>
-                            updateListItem('confirmed_requirements', item.id, {
-                              text: e.target.value,
-                            })
-                          }
-                          placeholder="Confirmed requirement..."
-                          className="w-full bg-transparent text-sm text-cream focus:outline-none"
-                        />
-                        {item.source_quote && (
-                          <p className="text-[11px] italic text-olive-muted">
-                            &ldquo;{item.source_quote}&rdquo;
-                          </p>
-                        )}
-                      </div>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <input
+                        type="text"
+                        value={item.category}
+                        onChange={(e) =>
+                          updateListItem('confirmed_requirements', item.id, {
+                            category: e.target.value,
+                          })
+                        }
+                        aria-label="Requirement category"
+                        className="max-w-[140px] rounded-full bg-leaf px-2.5 py-0.5 text-center text-[10px] font-semibold text-olive-ink focus:outline-none"
+                      />
                       <button
                         type="button"
                         onClick={() => removeListItem('confirmed_requirements', item.id)}
@@ -322,6 +305,22 @@ export default function BriefOutput({
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
+                    <AutoTextarea
+                      value={item.text}
+                      onChange={(e) =>
+                        updateListItem('confirmed_requirements', item.id, {
+                          text: e.target.value,
+                        })
+                      }
+                      placeholder="Confirmed requirement..."
+                      ariaLabel="Confirmed requirement"
+                      className="text-sm leading-snug text-cream"
+                    />
+                    {item.source_quote && (
+                      <p className="mt-1.5 break-words text-[11px] italic leading-relaxed text-olive-muted">
+                        &ldquo;{item.source_quote}&rdquo;
+                      </p>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -363,34 +362,17 @@ export default function BriefOutput({
             {brief.ambiguous_requirements.length === 0 ? (
               <p className="text-xs text-olive-muted">No ambiguous statements detected.</p>
             ) : (
-              <ul className="space-y-2.5">
+              <ul className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
                 {brief.ambiguous_requirements.map((item) => (
-                  <li key={item.id} className="rounded-2xl bg-olive-card/70 p-3.5">
-                    <div className="flex items-start gap-2">
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <input
-                          type="text"
-                          value={item.text}
-                          onChange={(e) =>
-                            updateListItem('ambiguous_requirements', item.id, {
-                              text: e.target.value,
-                            })
-                          }
-                          placeholder="Ambiguous statement..."
-                          className="w-full bg-transparent text-sm font-medium text-cream focus:outline-none"
-                        />
-                        <input
-                          type="text"
-                          value={item.reason}
-                          onChange={(e) =>
-                            updateListItem('ambiguous_requirements', item.id, {
-                              reason: e.target.value,
-                            })
-                          }
-                          placeholder="Why this needs clarification..."
-                          className="w-full bg-transparent text-xs text-olive-muted focus:text-cream focus:outline-none"
-                        />
-                      </div>
+                  <li
+                    key={item.id}
+                    className="relative rounded-2xl bg-olive-card/75 p-3.5 pl-4"
+                  >
+                    <span className="absolute bottom-3 left-0 top-3 w-1 rounded-r-full bg-warn" />
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-[10px] font-semibold text-warn-ink">
+                        Needs review
+                      </span>
                       <button
                         type="button"
                         onClick={() => removeListItem('ambiguous_requirements', item.id)}
@@ -400,6 +382,28 @@ export default function BriefOutput({
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
+                    <AutoTextarea
+                      value={item.text}
+                      onChange={(e) =>
+                        updateListItem('ambiguous_requirements', item.id, {
+                          text: e.target.value,
+                        })
+                      }
+                      placeholder="Ambiguous statement..."
+                      ariaLabel="Ambiguous statement"
+                      className="text-sm font-medium leading-snug text-cream"
+                    />
+                    <AutoTextarea
+                      value={item.reason}
+                      onChange={(e) =>
+                        updateListItem('ambiguous_requirements', item.id, {
+                          reason: e.target.value,
+                        })
+                      }
+                      placeholder="Why this needs clarification..."
+                      ariaLabel="Reason unclear"
+                      className="mt-1.5 text-xs leading-relaxed text-olive-muted focus:text-cream"
+                    />
                   </li>
                 ))}
               </ul>
@@ -441,10 +445,10 @@ export default function BriefOutput({
             {brief.missing_information.length === 0 ? (
               <p className="text-xs text-olive-muted">No missing information identified.</p>
             ) : (
-              <ul className="space-y-2.5">
+              <ul className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
                 {brief.missing_information.map((item) => (
-                  <li key={item.id} className="rounded-2xl bg-olive-card/65 p-3.5">
-                    <div className="flex items-start gap-2.5">
+                  <li key={item.id} className="rounded-2xl bg-olive-card/70 p-3.5">
+                    <div className="mb-2 flex items-center justify-between gap-2">
                       <select
                         value={item.priority}
                         onChange={(e) =>
@@ -453,7 +457,7 @@ export default function BriefOutput({
                           })
                         }
                         aria-label="Priority level"
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize focus:outline-none ${
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold capitalize focus:outline-none ${
                           PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.medium
                         }`}
                       >
@@ -461,30 +465,6 @@ export default function BriefOutput({
                         <option value="medium">medium</option>
                         <option value="low">low</option>
                       </select>
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <input
-                          type="text"
-                          value={item.item}
-                          onChange={(e) =>
-                            updateListItem('missing_information', item.id, {
-                              item: e.target.value,
-                            })
-                          }
-                          placeholder="Missing detail or decision..."
-                          className="w-full bg-transparent text-sm font-medium text-cream focus:outline-none"
-                        />
-                        <input
-                          type="text"
-                          value={item.why_it_matters}
-                          onChange={(e) =>
-                            updateListItem('missing_information', item.id, {
-                              why_it_matters: e.target.value,
-                            })
-                          }
-                          placeholder="Impact on scope or delivery..."
-                          className="w-full bg-transparent text-xs text-olive-muted focus:text-cream focus:outline-none"
-                        />
-                      </div>
                       <button
                         type="button"
                         onClick={() => removeListItem('missing_information', item.id)}
@@ -494,6 +474,28 @@ export default function BriefOutput({
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
+                    <AutoTextarea
+                      value={item.item}
+                      onChange={(e) =>
+                        updateListItem('missing_information', item.id, {
+                          item: e.target.value,
+                        })
+                      }
+                      placeholder="Missing detail or decision..."
+                      ariaLabel="Missing detail"
+                      className="text-sm font-medium leading-snug text-cream"
+                    />
+                    <AutoTextarea
+                      value={item.why_it_matters}
+                      onChange={(e) =>
+                        updateListItem('missing_information', item.id, {
+                          why_it_matters: e.target.value,
+                        })
+                      }
+                      placeholder="Impact on scope or delivery..."
+                      ariaLabel="Why it matters"
+                      className="mt-1.5 text-xs leading-relaxed text-olive-muted focus:text-cream"
+                    />
                   </li>
                 ))}
               </ul>
@@ -517,45 +519,40 @@ export default function BriefOutput({
 
         {/* RIGHT SIGNATURE WHITE PAPER SHEET + STACKED OLIVE DELIVERABLES DRAWER */}
         <div className="relative lg:col-span-7">
-          {/* Signature leaf-green side tab peeking behind white sheet */}
           <div className="pointer-events-none absolute -left-2 bottom-40 top-12 hidden w-4 rounded-l-2xl bg-leaf lg:block" />
 
           <div className="overflow-hidden rounded-3xl shadow-2xl shadow-black/25">
             {/* White Document Sheet */}
             <div className="bg-cream-paper p-6 text-olive-ink sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full bg-leaf px-2.5 py-0.5 font-semibold capitalize text-olive-ink">
-                      Source: {brief.source_metadata?.source_type || 'text'}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="rounded-full bg-leaf px-2.5 py-0.5 font-semibold capitalize text-olive-ink">
+                    Source: {brief.source_metadata?.source_type || 'text'}
+                  </span>
+                  {brief.source_metadata?.filename && (
+                    <span className="max-w-xs truncate rounded-full bg-cream px-2.5 py-0.5 text-olive-ink/75">
+                      {brief.source_metadata.filename}
                     </span>
-                    {brief.source_metadata?.filename && (
-                      <span className="max-w-xs truncate rounded-full bg-cream px-2.5 py-0.5 text-olive-ink/75">
-                        {brief.source_metadata.filename}
-                      </span>
-                    )}
-                    {hasEdits && (
-                      <span className="rounded-full bg-warn-soft px-2.5 py-0.5 font-semibold text-warn-ink">
-                        Edited
-                      </span>
-                    )}
-                  </div>
-                  <input
-                    type="text"
-                    value={brief.project_title}
-                    onChange={(e) => updateField('project_title', e.target.value)}
-                    aria-label="Project title"
-                    className="w-full bg-transparent text-2xl font-semibold tracking-tight text-olive-ink focus:outline-none sm:text-3xl"
-                  />
-                  <textarea
-                    rows={2}
-                    value={brief.summary}
-                    onChange={(e) => updateField('summary', e.target.value)}
-                    aria-label="Project summary"
-                    placeholder="Brief project summary..."
-                    className="w-full resize-none bg-transparent text-sm leading-relaxed text-olive-ink/75 focus:outline-none"
-                  />
+                  )}
+                  {hasEdits && (
+                    <span className="rounded-full bg-warn-soft px-2.5 py-0.5 font-semibold text-warn-ink">
+                      Edited
+                    </span>
+                  )}
                 </div>
+                <AutoTextarea
+                  value={brief.project_title}
+                  onChange={(e) => updateField('project_title', e.target.value)}
+                  ariaLabel="Project title"
+                  className="text-2xl font-semibold tracking-tight text-olive-ink sm:text-3xl"
+                />
+                <AutoTextarea
+                  value={brief.summary}
+                  onChange={(e) => updateField('summary', e.target.value)}
+                  ariaLabel="Project summary"
+                  placeholder="Brief project summary..."
+                  className="text-sm leading-relaxed text-olive-ink/75"
+                />
               </div>
 
               {/* Butter-Cream Original Client Request Box (Read-Only) */}
@@ -572,12 +569,12 @@ export default function BriefOutput({
                     {copiedKey === 'original' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <div className="max-h-48 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-olive-ink/85 sm:text-sm">
+                <div className="max-h-56 overflow-y-auto whitespace-pre-wrap break-words pr-1 text-xs leading-relaxed text-olive-ink/85 sm:text-sm">
                   {brief.original_request}
                 </div>
               </div>
 
-              {/* Source Warnings & AI Notes inside white sheet */}
+              {/* Source Warnings & AI Notes */}
               {(sourceWarnings.length > 0 || brief.ai_notes?.length > 0) && (
                 <div className="mt-4 space-y-2">
                   {sourceWarnings.map((warning, idx) => (
@@ -590,7 +587,10 @@ export default function BriefOutput({
                     </div>
                   ))}
                   {brief.ai_notes?.map((note, idx) => (
-                    <p key={`note-${idx}`} className="flex items-start gap-1.5 text-[11px] text-olive-ink/60">
+                    <p
+                      key={`note-${idx}`}
+                      className="flex items-start gap-1.5 text-[11px] text-olive-ink/60"
+                    >
                       <Info className="mt-0.5 h-3 w-3 shrink-0" />
                       <span>{note}</span>
                     </p>
@@ -623,6 +623,7 @@ export default function BriefOutput({
                         ])
                       }
                       className="rounded-full border border-cream-border bg-cream px-2.5 py-1 text-xs font-medium text-olive-ink hover:bg-leaf"
+                      aria-label="Add question"
                     >
                       <Plus className="inline h-3.5 w-3.5" />
                     </button>
@@ -634,18 +635,17 @@ export default function BriefOutput({
                     No clarification questions generated.
                   </p>
                 ) : (
-                  <ol className="space-y-2.5">
+                  <ol className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
                     {brief.clarification_questions.map((item, idx) => (
                       <li
                         key={item.id}
-                        className="flex items-start gap-3 rounded-xl bg-cream px-3.5 py-2.5"
+                        className="flex items-start gap-3 rounded-xl bg-cream px-3.5 py-3"
                       >
                         <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-olive-canvas text-[11px] font-semibold text-cream">
                           {idx + 1}
                         </span>
-                        <div className="min-w-0 flex-1 space-y-0.5">
-                          <input
-                            type="text"
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <AutoTextarea
                             value={item.question}
                             onChange={(e) =>
                               updateListItem('clarification_questions', item.id, {
@@ -653,10 +653,10 @@ export default function BriefOutput({
                               })
                             }
                             placeholder="Question to ask the client..."
-                            className="w-full bg-transparent text-sm text-olive-ink focus:outline-none"
+                            ariaLabel="Clarification question"
+                            className="text-sm leading-snug text-olive-ink"
                           />
-                          <input
-                            type="text"
+                          <AutoTextarea
                             value={item.context}
                             onChange={(e) =>
                               updateListItem('clarification_questions', item.id, {
@@ -664,13 +664,14 @@ export default function BriefOutput({
                               })
                             }
                             placeholder="Context (optional)"
-                            className="w-full bg-transparent text-xs text-olive-ink/55 focus:text-olive-ink focus:outline-none"
+                            ariaLabel="Question context"
+                            className="text-xs leading-relaxed text-olive-ink/60 focus:text-olive-ink"
                           />
                         </div>
                         <button
                           type="button"
                           onClick={() => removeListItem('clarification_questions', item.id)}
-                          className="rounded-full p-1 text-olive-ink/45 hover:bg-warn-soft hover:text-warn-ink"
+                          className="shrink-0 rounded-full p-1 text-olive-ink/45 hover:bg-warn-soft hover:text-warn-ink"
                           aria-label="Remove question"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

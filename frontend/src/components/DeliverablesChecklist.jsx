@@ -1,4 +1,5 @@
 import { Plus, Trash2, Check, Copy } from 'lucide-react';
+import AutoTextarea from './AutoTextarea';
 
 export default function DeliverablesChecklist({
   deliverables,
@@ -65,12 +66,12 @@ export default function DeliverablesChecklist({
           No deliverables yet. Click below to add one.
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
           {deliverables.map((item, idx) => (
             <li
               key={item.id}
-              className={`rounded-2xl px-4 py-3 transition-colors ${
-                idx % 2 === 0 ? 'bg-olive-card/85' : 'bg-olive-card/45'
+              className={`rounded-2xl px-4 py-3.5 transition-colors ${
+                idx % 2 === 0 ? 'bg-olive-card/85' : 'bg-olive-card/50'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -89,47 +90,48 @@ export default function DeliverablesChecklist({
                   {item.completed && <Check className="h-3 w-3" strokeWidth={2.75} />}
                 </button>
 
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="text"
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <AutoTextarea
                       value={item.title}
                       onChange={(e) => updateItem(item.id, { title: e.target.value })}
                       placeholder="Deliverable title"
-                      className={`min-w-0 flex-1 bg-transparent text-sm font-medium focus:outline-none ${
+                      ariaLabel="Deliverable title"
+                      className={`text-sm font-medium leading-snug ${
                         item.completed ? 'text-olive-muted line-through' : 'text-cream'
                       }`}
                     />
-                    {item.needs_review && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateItem(item.id, { needs_review: !item.needs_review })
-                        }
-                        title="Click to dismiss review flag"
-                        className="shrink-0 rounded-full bg-warn-soft px-2.5 py-0.5 text-[10px] font-semibold text-warn-ink"
-                      >
-                        Review
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      className="shrink-0 rounded-full p-1 text-olive-muted/70 transition-colors hover:bg-olive-deep/50 hover:text-warn"
+                      aria-label="Remove deliverable"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
-                  <input
-                    type="text"
+
+                  {item.needs_review && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateItem(item.id, { needs_review: !item.needs_review })
+                      }
+                      title="Click to dismiss review flag"
+                      className="inline-flex rounded-full bg-warn-soft px-2.5 py-0.5 text-[10px] font-semibold text-warn-ink"
+                    >
+                      Needs review
+                    </button>
+                  )}
+
+                  <AutoTextarea
                     value={item.description}
                     onChange={(e) => updateItem(item.id, { description: e.target.value })}
                     placeholder="Optional details or scope notes..."
-                    className="w-full bg-transparent text-xs text-olive-muted placeholder-olive-muted/55 focus:text-cream focus:outline-none"
+                    ariaLabel="Deliverable description"
+                    className="text-xs leading-relaxed text-olive-muted placeholder-olive-muted/55 focus:text-cream"
                   />
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => removeItem(item.id)}
-                  className="rounded-full p-1 text-olive-muted/70 transition-colors hover:bg-olive-deep/50 hover:text-warn"
-                  aria-label="Remove deliverable"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
               </div>
             </li>
           ))}
