@@ -30,8 +30,10 @@ export default function App() {
     ai_configured: null,
     max_upload_size_mb: 10,
   });
-  const [brief, setBrief] = useState(() => readStoredJson(STORAGE_KEY));
-  const [originalBrief, setOriginalBrief] = useState(
+  const [brief, setBrief] = useState(null);
+  const [originalBrief, setOriginalBrief] = useState(null);
+  const [savedBrief, setSavedBrief] = useState(() => readStoredJson(STORAGE_KEY));
+  const [savedOriginalBrief, setSavedOriginalBrief] = useState(
     () => readStoredJson(ORIGINAL_STORAGE_KEY) || readStoredJson(STORAGE_KEY)
   );
   const [lastInput, setLastInput] = useState(null);
@@ -58,14 +60,12 @@ export default function App() {
   useEffect(() => {
     try {
       if (brief) {
+        setSavedBrief(brief);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(brief));
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
       }
       if (originalBrief) {
+        setSavedOriginalBrief(originalBrief);
         localStorage.setItem(ORIGINAL_STORAGE_KEY, JSON.stringify(originalBrief));
-      } else {
-        localStorage.removeItem(ORIGINAL_STORAGE_KEY);
       }
     } catch {
       // Ignore storage quota errors.
@@ -142,7 +142,23 @@ export default function App() {
   const handleClearBrief = () => {
     setBrief(null);
     setOriginalBrief(null);
+    setSavedBrief(null);
+    setSavedOriginalBrief(null);
     setLastInput(null);
+    setError('');
+    setRegenerateNotice('');
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ORIGINAL_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+  };
+
+  const handleResumeLastBrief = () => {
+    if (!savedBrief) return;
+    setBrief(savedBrief);
+    setOriginalBrief(savedOriginalBrief || savedBrief);
     setError('');
     setRegenerateNotice('');
   };
@@ -152,6 +168,14 @@ export default function App() {
     JSON.stringify(brief) !== JSON.stringify(originalBrief);
 
   const navigateTo = (nextView) => {
+    if (nextView === 'workspace' && view === 'home') {
+      // Opening "Create a Brief" from Home starts clean; previous brief stays resumable.
+      setBrief(null);
+      setOriginalBrief(null);
+      setLastInput(null);
+      setError('');
+      setRegenerateNotice('');
+    }
     setView(nextView);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -188,6 +212,16 @@ export default function App() {
                     : 'Paste text, upload a screenshot, or attach a PDF/DOCX to get started.'}
                 </p>
               </div>
+              {!brief && savedBrief && (
+                <button
+                  type="button"
+                  onClick={handleResumeLastBrief}
+                  className="btn-secondary text-xs sm:text-sm"
+                  title={`Resume "${savedBrief.project_title || 'Previous brief'}"`}
+                >
+                  Resume last brief
+                </button>
+              )}
             </div>
 
             {!brief ? (
