@@ -26,6 +26,7 @@ export default function DeliverablesChecklist({
         description: '',
         completed: false,
         needs_review: true,
+        isNew: true,
       },
     ]);
   };
@@ -124,13 +125,21 @@ export default function DeliverablesChecklist({
                     </button>
                   )}
 
-                  <AutoTextarea
-                    value={item.description}
-                    onChange={(e) => updateItem(item.id, { description: e.target.value })}
-                    placeholder="Optional details or scope notes..."
-                    ariaLabel="Deliverable description"
-                    className="text-xs leading-relaxed text-olive-muted placeholder-olive-muted/55 focus:text-cream"
-                  />
+                  {item.isNew ? (
+                    <AutoTextarea
+                      value={item.description}
+                      onChange={(e) => updateItem(item.id, { description: e.target.value })}
+                      placeholder="Optional details or scope notes..."
+                      ariaLabel="Deliverable description"
+                      className="text-xs leading-relaxed text-olive-muted placeholder-olive-muted/55 focus:text-cream"
+                    />
+                  ) : (
+                    item.description && (
+                      <p className="break-words text-xs leading-relaxed text-olive-muted">
+                        {item.description}
+                      </p>
+                    )
+                  )}
                 </div>
               </div>
             </li>

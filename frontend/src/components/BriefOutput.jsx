@@ -393,17 +393,25 @@ export default function BriefOutput({
                       ariaLabel="Ambiguous statement"
                       className="text-sm font-medium leading-snug text-cream"
                     />
-                    <AutoTextarea
-                      value={item.reason}
-                      onChange={(e) =>
-                        updateListItem('ambiguous_requirements', item.id, {
-                          reason: e.target.value,
-                        })
-                      }
-                      placeholder="Why this needs clarification..."
-                      ariaLabel="Reason unclear"
-                      className="mt-1.5 text-xs leading-relaxed text-olive-muted focus:text-cream"
-                    />
+                    {item.isNew ? (
+                      <AutoTextarea
+                        value={item.reason}
+                        onChange={(e) =>
+                          updateListItem('ambiguous_requirements', item.id, {
+                            reason: e.target.value,
+                          })
+                        }
+                        placeholder="Why this needs clarification..."
+                        ariaLabel="Reason unclear"
+                        className="mt-1.5 text-xs leading-relaxed text-olive-muted focus:text-cream"
+                      />
+                    ) : (
+                      item.reason && (
+                        <p className="mt-1.5 break-words text-xs leading-relaxed text-olive-muted">
+                          {item.reason}
+                        </p>
+                      )
+                    )}
                   </li>
                 ))}
               </ul>
@@ -414,7 +422,13 @@ export default function BriefOutput({
               onClick={() =>
                 updateField('ambiguous_requirements', [
                   ...brief.ambiguous_requirements,
-                  { id: `amb-${Date.now()}`, text: '', reason: '', needs_human_review: true },
+                  {
+                    id: `amb-${Date.now()}`,
+                    text: '',
+                    reason: '',
+                    needs_human_review: true,
+                    isNew: true,
+                  },
                 ])
               }
               className="btn-dashed mt-4 w-full"
@@ -485,17 +499,25 @@ export default function BriefOutput({
                       ariaLabel="Missing detail"
                       className="text-sm font-medium leading-snug text-cream"
                     />
-                    <AutoTextarea
-                      value={item.why_it_matters}
-                      onChange={(e) =>
-                        updateListItem('missing_information', item.id, {
-                          why_it_matters: e.target.value,
-                        })
-                      }
-                      placeholder="Impact on scope or delivery..."
-                      ariaLabel="Why it matters"
-                      className="mt-1.5 text-xs leading-relaxed text-olive-muted focus:text-cream"
-                    />
+                    {item.isNew ? (
+                      <AutoTextarea
+                        value={item.why_it_matters}
+                        onChange={(e) =>
+                          updateListItem('missing_information', item.id, {
+                            why_it_matters: e.target.value,
+                          })
+                        }
+                        placeholder="Impact on scope or delivery..."
+                        ariaLabel="Why it matters"
+                        className="mt-1.5 text-xs leading-relaxed text-olive-muted focus:text-cream"
+                      />
+                    ) : (
+                      item.why_it_matters && (
+                        <p className="mt-1.5 break-words text-xs leading-relaxed text-olive-muted">
+                          {item.why_it_matters}
+                        </p>
+                      )
+                    )}
                   </li>
                 ))}
               </ul>
@@ -506,7 +528,13 @@ export default function BriefOutput({
               onClick={() =>
                 updateField('missing_information', [
                   ...brief.missing_information,
-                  { id: `miss-${Date.now()}`, item: '', why_it_matters: '', priority: 'medium' },
+                  {
+                    id: `miss-${Date.now()}`,
+                    item: '',
+                    why_it_matters: '',
+                    priority: 'medium',
+                    isNew: true,
+                  },
                 ])
               }
               className="btn-dashed mt-4 w-full"
@@ -619,7 +647,13 @@ export default function BriefOutput({
                       onClick={() =>
                         updateField('clarification_questions', [
                           ...brief.clarification_questions,
-                          { id: `q-${Date.now()}`, question: '', context: '', priority: 'medium' },
+                          {
+                            id: `q-${Date.now()}`,
+                            question: '',
+                            context: '',
+                            priority: 'medium',
+                            isNew: true,
+                          },
                         ])
                       }
                       className="rounded-full border border-cream-border bg-cream px-2.5 py-1 text-xs font-medium text-olive-ink hover:bg-leaf"
@@ -656,17 +690,25 @@ export default function BriefOutput({
                             ariaLabel="Clarification question"
                             className="text-sm leading-snug text-olive-ink"
                           />
-                          <AutoTextarea
-                            value={item.context}
-                            onChange={(e) =>
-                              updateListItem('clarification_questions', item.id, {
-                                context: e.target.value,
-                              })
-                            }
-                            placeholder="Context (optional)"
-                            ariaLabel="Question context"
-                            className="text-xs leading-relaxed text-olive-ink/60 focus:text-olive-ink"
-                          />
+                          {item.isNew ? (
+                            <AutoTextarea
+                              value={item.context}
+                              onChange={(e) =>
+                                updateListItem('clarification_questions', item.id, {
+                                  context: e.target.value,
+                                })
+                              }
+                              placeholder="Context (optional)"
+                              ariaLabel="Question context"
+                              className="text-xs leading-relaxed text-olive-ink/60 focus:text-olive-ink"
+                            />
+                          ) : (
+                            item.context && (
+                              <p className="break-words text-xs leading-relaxed text-olive-ink/60">
+                                {item.context}
+                              </p>
+                            )
+                          )}
                         </div>
                         <button
                           type="button"
