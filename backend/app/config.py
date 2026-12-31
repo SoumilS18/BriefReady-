@@ -9,6 +9,10 @@ load_dotenv()
 class Settings:
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    gemini_fallback_model: str = (
+        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite").strip()
+        or "gemini-2.5-flash-lite"
+    )
     allowed_origins: tuple[str, ...] = tuple(
         origin.strip().rstrip("/")
         for origin in os.getenv(

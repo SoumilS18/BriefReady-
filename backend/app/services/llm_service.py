@@ -1,4 +1,5 @@
 import json
+import time
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
@@ -129,6 +130,62 @@ def _format_upstream_error(context: str, exc: Exception) -> AIProcessingError:
     )
 
 
+def _is_transient_error(exc: Exception) -> bool:
+    raw = str(exc).lower()
+    if any(k in raw for k in ("api_key", "permission_denied", "unauthenticated", "401", "403", "invalid_argument")):
+        return False
+    return any(
+        k in raw
+        for k in (
+            "unavailable",
+            "503",
+            "overloaded",
+            "resource_exhausted",
+            "429",
+            "timeout",
+            "deadline",
+            "internal",
+            "500",
+            "connection",
+            "reset",
+        )
+    )
+
+
+def _generate_with_retry(
+    client: genai.Client,
+    settings: Settings,
+    contents,
+    config: types.GenerateContentConfig,
+    context: str,
+):
+    """Call Gemini with exponential backoff and automatic fallback model on high demand."""
+    models = [settings.gemini_model]
+    if settings.gemini_fallback_model and settings.gemini_fallback_model != settings.gemini_model:
+        models.append(settings.gemini_fallback_model)
+
+    last_exc: Exception | None = None
+    backoff_schedule = (0.8, 1.8)
+
+    for model_name in models:
+        for attempt in range(len(backoff_schedule) + 1):
+            try:
+                return client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=config,
+                )
+            except Exception as exc:
+                last_exc = exc
+                if not _is_transient_error(exc):
+                    raise _format_upstream_error(context, exc) from exc
+                if attempt < len(backoff_schedule):
+                    time.sleep(backoff_schedule[attempt])
+        # Move to fallback model after exhausting retries on current model.
+
+    raise _format_upstream_error(context, last_exc or RuntimeError("AI request failed"))
+
+
 def _get_client(settings: Settings) -> genai.Client:
     if not settings.has_api_key:
         raise AIConfigurationError(
@@ -145,22 +202,21 @@ def extract_text_from_image_bytes(
     """Extract verbatim readable text from image bytes using Gemini Vision."""
     client = _get_client(settings)
 
-    try:
-        response = client.models.generate_content(
-            model=settings.gemini_model,
-            contents=[
-                types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
-                "Extract all readable text verbatim from this image.",
-            ],
-            config=types.GenerateContentConfig(
-                system_instruction=OCR_SYSTEM_INSTRUCTION,
-                temperature=0.0,
-                response_mime_type="application/json",
-                response_schema=_ImageOCRPayload,
-            ),
-        )
-    except Exception as exc:
-        raise _format_upstream_error("image text extraction", exc) from exc
+    response = _generate_with_retry(
+        client=client,
+        settings=settings,
+        contents=[
+            types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
+            "Extract all readable text verbatim from this image.",
+        ],
+        config=types.GenerateContentConfig(
+            system_instruction=OCR_SYSTEM_INSTRUCTION,
+            temperature=0.0,
+            response_mime_type="application/json",
+            response_schema=_ImageOCRPayload,
+        ),
+        context="image text extraction",
+    )
 
     raw = (response.text or "").strip()
     if not raw:
@@ -201,19 +257,18 @@ def analyze_extraction_to_brief(
         f"--- ORIGINAL CLIENT REQUEST ---\n{extraction.original_text}\n--- END OF REQUEST ---"
     )
 
-    try:
-        response = client.models.generate_content(
-            model=settings.gemini_model,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=BRIEF_SYSTEM_INSTRUCTION,
-                temperature=0.1,
-                response_mime_type="application/json",
-                response_schema=LLMProjectBriefPayload,
-            ),
-        )
-    except Exception as exc:
-        raise _format_upstream_error("brief analysis", exc) from exc
+    response = _generate_with_retry(
+        client=client,
+        settings=settings,
+        contents=user_prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=BRIEF_SYSTEM_INSTRUCTION,
+            temperature=0.1,
+            response_mime_type="application/json",
+            response_schema=LLMProjectBriefPayload,
+        ),
+        context="brief analysis",
+    )
 
     raw = (response.text or "").strip()
     if not raw:

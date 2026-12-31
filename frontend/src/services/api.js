@@ -17,50 +17,87 @@ async function parseErrorResponse(response) {
   return response.statusText || `Request failed (${response.status})`;
 }
 
-async function safeFetch(url, options) {
-  let response;
-  try {
-    response = await fetch(url, options);
-  } catch {
-    throw new Error(
-      'Unable to reach the BriefReady server. Please check your connection and make sure the backend is running.'
-    );
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function safeFetch(url, options, { retries = 0, retryDelayMs = 2000 } = {}) {
+  let lastError;
+
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(url, options);
+    } catch {
+      lastError = new Error(
+        'Unable to reach the BriefReady server. Please check your connection and make sure the backend is running.'
+      );
+      if (attempt < retries) {
+        await wait(retryDelayMs);
+        continue;
+      }
+      throw lastError;
+    }
+
+    if (response.ok) {
+      return response.json();
+    }
+
+    const message = await parseErrorResponse(response);
+    lastError = new Error(message);
+
+    if (RETRYABLE_STATUSES.has(response.status) && attempt < retries) {
+      await wait(retryDelayMs);
+      continue;
+    }
+    throw lastError;
   }
 
-  if (!response.ok) {
-    throw new Error(await parseErrorResponse(response));
-  }
-  return response.json();
+  throw lastError;
 }
 
 export function fetchHealth() {
-  return safeFetch(`${API_BASE}/api/health`);
+  return safeFetch(`${API_BASE}/api/health`, undefined, { retries: 1, retryDelayMs: 2500 });
 }
 
 export function analyzeText(text) {
-  return safeFetch(`${API_BASE}/api/briefs/analyze-text`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text }),
-  });
+  return safeFetch(
+    `${API_BASE}/api/briefs/analyze-text`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    },
+    { retries: 1, retryDelayMs: 2000 }
+  );
 }
 
 export function analyzeImage(file) {
   const formData = new FormData();
   formData.append('file', file);
-  return safeFetch(`${API_BASE}/api/briefs/analyze-image`, {
-    method: 'POST',
-    body: formData,
-  });
+  return safeFetch(
+    `${API_BASE}/api/briefs/analyze-image`,
+    {
+      method: 'POST',
+      body: formData,
+    },
+    { retries: 1, retryDelayMs: 2000 }
+  );
 }
 
 export function analyzeDocument(file) {
   const formData = new FormData();
   formData.append('file', file);
-  return safeFetch(`${API_BASE}/api/briefs/analyze-document`, {
-    method: 'POST',
-    body: formData,
-  });
+  return safeFetch(
+    `${API_BASE}/api/briefs/analyze-document`,
+    {
+      method: 'POST',
+      body: formData,
+    },
+    { retries: 1, retryDelayMs: 2000 }
+  );
 }
 
 export async function downloadBriefDocx(brief) {
